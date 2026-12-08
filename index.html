@@ -1192,6 +1192,22 @@ const decDoc = x => { if (!x || !x.lines) return x; const l = {}; Object.entries
 const encLines = o => { const r = {}; Object.entries(o).forEach(([k, v]) => { r[k] = encLine(v) }); return r };
 /* 同步丟出的錯誤（例如資料格式不對）也要接住，不能讓按鈕卡住 */
 const safe = fn => { try { const p = fn(); return p && p.catch ? p.catch(err) : p } catch (e) { err(e); return Promise.resolve() } };
+/* 三方合併：base＝改之前、mine＝改之後、theirs＝雲端最新。只有我改過的地方用我的，其他保留雲端 */
+const jeq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+const idArr = v => Array.isArray(v) && v.length > 0 && v.every(o => isObj(o) && o.id != null);
+function merge3(base, mine, theirs) {
+  if (jeq(base, mine)) return theirs;
+  if (jeq(base, theirs) || theirs === undefined && base === undefined) return mine;
+  if (isObj(mine) && isObj(theirs) && isObj(base)) { const r = {};
+    new Set([...Object.keys(mine), ...Object.keys(theirs), ...Object.keys(base)]).forEach(k => { const v = merge3(base[k], mine[k], theirs[k]); if (v !== undefined) r[k] = v }); return r }
+  if (Array.isArray(mine) && Array.isArray(theirs) && Array.isArray(base) && (idArr(mine) || idArr(theirs)) && [mine, theirs, base].every(a => !a.length || idArr(a))) {
+    const B = new Map(base.map(o => [o.id, o])), M = new Map(mine.map(o => [o.id, o])), T = new Map(theirs.map(o => [o.id, o])), out = [];
+    mine.forEach(o => { if (B.has(o.id) && !T.has(o.id) && jeq(B.get(o.id), o)) return; out.push(B.has(o.id) && T.has(o.id) ? merge3(B.get(o.id), o, T.get(o.id)) : o) });
+    theirs.forEach((o, i) => { if (M.has(o.id) || B.has(o.id)) return; let prev = -1; for (let j = i - 1; j >= 0 && prev < 0; j--) prev = out.findIndex(z => z.id === theirs[j].id); out.splice(prev < 0 && i > 0 ? out.length : prev + 1, 0, o) });
+    return out }
+  return mine;
+}
 let store;
 if (ORDER_FB && F) {
   const db = window.fastDb(A.initializeApp(ORDER_CONFIG));
@@ -1200,7 +1216,12 @@ if (ORDER_FB && F) {
   store = {
     mode: "fb",
     watchOrdCfg: cb => F.onSnapshot(F.doc(db, "config", "order"), { includeMetadataChanges: true }, x => { if (!x.exists() && x.metadata.fromCache) return; /* 離線時不當成空的，免得蓋掉雲端設定 */ ST.ord = ""; showStatus(); cb(x.exists() ? x.data() : null) }, fail("ord")),
-    saveOrdCfg: c => F.setDoc(F.doc(db, "config", "order"), fsClean(c)).catch(e => { fail("ord")(e); throw e }),
+    /* 不整份覆蓋：拿雲端最新的設定，只套用這次改的地方（別台手機舊資料存檔不會蓋掉你剛改的） */
+    saveOrdCfg: (c, b) => { const base = (b || S.ocfg) ? JSON.parse(JSON.stringify(b || S.ocfg)) : null, ref = F.doc(db, "config", "order");
+      return F.runTransaction(db, async tx => { const x = await tx.get(ref), cur = x.exists() ? x.data() : null; tx.set(ref, fsClean(base && cur ? merge3(base, c, cur) : c)) })
+        /* 沒網路時交易做不了：先用手機裡最新的設定合併後存，等有網路再自動上傳 */
+        .catch(e => { if (/unavailable|offline|network/i.test((e && (e.code || e.message)) || "")) return F.setDoc(ref, fsClean(base && S.ocfg ? merge3(base, c, S.ocfg) : c)); throw e })
+        .catch(e => { fail("ord")(e); throw e }) },
     watchOrder: (d, s, cb) => F.onSnapshot(oref(d, s), x => cb(x.exists() ? decDoc(x.data()) : null), err),
     /* 整筆取代這一項（避免舊規格數量殘留） */
     setLine: (d, s, id, e) => e === null ? merge(d, s, { lines: { [id]: F.deleteField() } })
@@ -3668,7 +3689,7 @@ $("#niOk").onclick = async () => {
   $("#niOk").disabled = true; $("#niOk").textContent = "加入中…";
   const prev = S.ocfg; S.ocfg = cfg; S.fcCache = {};   /* 先顯示在畫面上，不用等雲端回傳 */
   let ok = true;
-  try { await store.saveOrdCfg(cfg) } catch (e) { ok = false; S.ocfg = prev; toast("新增失敗：" + ((e && (e.code || e.message)) || e) + "，請再試一次", 4000) }
+  try { await store.saveOrdCfg(cfg, prev) } catch (e) { ok = false; S.ocfg = prev; toast("新增失敗：" + ((e && (e.code || e.message)) || e) + "，請再試一次", 4000) }
   $("#niOk").disabled = false; $("#niOk").textContent = "加入並開始叫貨";
   if (!ok) { render(); return }
   const t0 = Date.now(); const go = () => { if (oById(id) || Date.now() - t0 > 4000) { closeNewItem(); S.oq = ""; if ($("#oq")) $("#oq").value = ""; S.of = "all"; S.cat = cat; setView("Ord"); toast(`已加入「${nm}」（${cat}），輸入數量`); openKp(id) } else setTimeout(go, 150) }; go();
@@ -4291,7 +4312,7 @@ $("#lkOk").onclick = closeSheets;
 /* 自動檢查新版本：網站更新後，畫面上方出現「有新版本」，點一下就換成新版；
    切回這個頁面時，沒在輸入的話會自動更新 */
 (function () {
-  var BUILD_ID = "20261104092246";
+  var BUILD_ID = "20261208193658";
   var bar = document.getElementById("updBar"), newer = false;
   function busy() { var a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) }
   function go() { location.reload() }
@@ -4299,7 +4320,7 @@ $("#lkOk").onclick = closeSheets;
   function check() {
     fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : "" }).then(function (t) {
       var m = t && t.match(/var BUILD_ID = "([^"]+)"/);
-      if (m && m[1] !== BUILD_ID && m[1] !== "20261104092246") { newer = true; bar.style.display = "block" }
+      if (m && m[1] !== BUILD_ID && m[1] !== "20261208193658") { newer = true; bar.style.display = "block" }
     }).catch(function () {});
   }
   setTimeout(check, 4000); setInterval(check, 3 * 60 * 1000);
