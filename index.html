@@ -692,12 +692,62 @@ select.in{appearance:auto}
   .pv td{border-bottom:1px solid #999;padding:1.2mm 1mm;font-size:12pt}
   .pv td.r{text-align:right;font-weight:700;font-family:var(--mono)}
 }
+
+/* ===== 2026-12-15 優化：大點擊區、灰字對比、桌機寬度一致、歷史唯讀、工具列 ===== */
+:root{--muted:#46536A}
+.muted{font-size:14.5px}
+.row .stk{font-size:13.5px}
+.vcp2{font-size:13px}
+.btn.sm{min-height:44px;padding:10px 14px;font-size:14px}
+.chip,.cc,.cchips button,.pay-sf button,.ofl button,.ndv button,.seg button,.ut-f button,.stk-f button,.bk-f button,.hf-q button{min-height:44px;padding-top:10px;padding-bottom:10px;font-size:14px}
+.cat-h .act{min-height:44px;padding:10px 14px;font-size:14px}
+.tab{min-height:54px}
+nav.bn button{min-height:58px;font-size:13.5px}
+nav.bn .dot{white-space:nowrap;line-height:18px;font-size:11px;left:calc(50% + 6px)}
+.who,.sup select,.date-in{min-height:44px}
+.inv-line .dq button{min-height:40px;padding:8px 12px;font-size:13px}
+.obar input{min-height:48px}
+.obar-b button{min-height:44px;font-size:14px}
+.sh-x{width:44px;height:44px;flex:none}
+.py-r .x{width:44px;height:44px;flex:none;font-size:16px}
+.gdone button:first-child{min-height:44px}
+.gdone .gu{min-height:44px;padding:10px 12px;font-size:13px}
+.r2m{width:44px;height:44px}
+.flow .fs{min-height:52px;padding:6px 2px}
+.flow .fs small{font-size:12px;opacity:.9}
+.flow .fs b{font-size:14px}
+.flow .fs em{display:block;font-style:normal;font-size:10.5px;opacity:.75;white-space:nowrap}
+.sync-t{font-size:12px;font-weight:700;white-space:nowrap;opacity:.92}
+.hist-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FFF3D6;border-bottom:2px solid var(--citrus);color:#5C4300;padding:8px 12px;font-size:14px;font-weight:700}
+.hist-bar .hb-t{flex:1;min-width:180px;line-height:1.4}
+.hist-bar button{min-height:44px;padding:9px 14px;border-radius:10px;border:1.5px solid #B98A00;background:#fff;font-weight:900;color:#5C4300}
+.hist-bar button.hb-today{background:var(--ink);border-color:var(--ink);color:#fff}
+.sumbar{flex-wrap:wrap}
+.sumbar .sb-r{display:flex;gap:8px;width:100%}
+.sum-tools{display:flex;gap:6px;width:100%}
+.sum-tools button{flex:1;min-height:46px;border-radius:11px;font-weight:900;font-size:14px;color:#fff;padding:8px 2px}
+.sum-tools .st-print{background:#2F6FD6}.sum-tools .st-xlsx{background:#E07B00}.sum-tools .st-imp{background:#5B6B82}.sum-tools .st-push{background:#2E7A4C}
+.pay-tools{display:flex;gap:8px;margin:10px 0 4px}
+.pay-tools input{flex:1;min-width:0;min-height:48px;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;font-size:16px;background:#fff}
+.pay-tools button{flex:none;width:48px;min-height:48px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:900;color:var(--muted)}
+details.pay-fold>summary{cursor:pointer;font-weight:900;font-size:16px;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details.pay-fold>summary::-webkit-details-marker{display:none}
+details.pay-fold>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+details.pay-fold[open]>summary::after{content:"▴"}
+.toast{display:flex;align-items:center;gap:10px;white-space:normal;text-align:left;line-height:1.4}
+.toast.has-undo{pointer-events:auto}
+.toast button{flex:none;min-height:40px;padding:8px 14px;border-radius:999px;background:var(--citrus);color:var(--ink);font-weight:900}
+@media (min-width:700px){
+  .obar,.hist-bar{max-width:760px;margin-left:auto;margin-right:auto}
+  .top-row,.inv-line,.flow{max-width:736px;margin-left:auto;margin-right:auto}
+  nav.bn{max-width:760px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+}
 </style>
 </head>
 <body>
 <header class="top" id="top">
   <div class="top-row">
-    <span class="sync" id="sync"></span>
+    <span class="sync" id="sync"></span><span class="sync-t" id="syncT">連線中…</span>
     <div class="brand">採鮮叫貨</div>
     <div class="sup"><select id="supSel" aria-label="廠商"></select></div>
     <input type="date" class="date-in" id="date" aria-label="叫貨日期">
@@ -707,10 +757,11 @@ select.in{appearance:auto}
   <div class="flow" id="flow"></div>
 </header>
 
+<div id="histBar" class="hist-bar hide"></div>
 <div id="status" class="hide" style="padding:0 12px;max-width:760px;margin:0 auto"></div>
-<div id="vOrd"><div class="obar"><input type="search" id="oq" placeholder="搜尋品項" autocomplete="off"><div class="ofl" id="ofl"><button data-of="all" class="on">全部</button><button data-of="sug">建議要叫</button><button data-of="ord">已叫</button></div><div class="obar-b"><button id="newItemBtn">＋ 清單沒有的品項</button><button id="noteBtn">📝 備註<i id="noteDot" class="nd hide"></i></button></div></div><div class="tabs" id="tabs"></div><main id="list"></main></div>
+<div id="vOrd"><div class="obar"><input type="search" id="oq" placeholder="搜尋品項" autocomplete="off"><button id="oqX" class="hide" aria-label="清除搜尋" style="flex:none;width:48px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:900;color:var(--muted)">✕</button><div class="ofl" id="ofl"><button data-of="all" class="on">全部</button><button data-of="sug">建議要叫</button><button data-of="ord">已叫</button></div><div class="obar-b"><button id="newItemBtn">＋ 清單沒有的品項</button><button id="noteBtn">📝 備註<i id="noteDot" class="nd hide"></i></button></div></div><div class="tabs" id="tabs"></div><main id="list"></main></div>
 <main id="vCart" class="hide"></main>
-<div id="sumBar" class="sumbar hide"><input type="search" id="sq" placeholder="搜尋到貨品項（品名、規格、廠商）" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="sqX" class="hide" aria-label="清除搜尋">✕</button></div>
+<div id="sumBar" class="sumbar hide"><div class="sb-r"><input type="search" id="sq" placeholder="搜尋到貨品項（品名、規格、廠商）" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="sqX" class="hide" aria-label="清除搜尋">✕</button></div><div class="sum-tools"><button class="st-print" data-tool="print">列印採購單</button><button class="st-xlsx" data-tool="xlsx">匯出 Excel</button><button class="st-imp" data-tool="imp">匯入總表</button><button class="st-push" data-tool="push">送到採鮮報價</button></div></div>
 <main id="vSum" class="hide"></main>
 <button id="toTop" class="totop" aria-label="回到最上方"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <main id="vPay" class="hide"></main>
@@ -861,7 +912,7 @@ select.in{appearance:auto}
   <div class="be-b" style="grid-template-columns:1fr 1.3fr"><button id="askNo">取消</button><button class="ok" id="askOk">確定</button></div>
 </div>
 <div id="print"></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast"><span id="toastT"></span><button id="toastUndo" class="hide">復原</button></div>
 
 <script type="module">
 /* ============================================================
@@ -1305,15 +1356,31 @@ function err(e) { console.error(e); toast("錯誤：" + (e.code || e.message || 
 /* 連線狀態：錯誤一直顯示在畫面上，不會一閃而過 */
 const ST = { inv: "", ord: "" };
 function fail(which) { return e => { console.error(which, e); ST[which] = ((e && e.code) || "") + " " + ((e && e.message) || e); showStatus() } }
+function syncText() {
+  const el = document.getElementById("syncT"); if (!el) return;
+  try { el.textContent = !navigator.onLine ? "離線" : (ST.ord || ST.inv) ? "連線異常" : store.mode !== "fb" ? "本機模式" : S.ocfgLoaded ? "已同步" : "連線中…" } catch { el.textContent = "連線中…" }
+}
+window.addEventListener("online", () => { showStatus(); toast("網路回來了，繼續同步") });
+window.addEventListener("offline", () => { showStatus(); toast("目前離線：先存在這支手機，連上網路會自動同步", 4000) });
 function showStatus() {
+  syncText();
   const box = document.getElementById("status"); if (!box) return;
   const tips = [];
+  if (!navigator.onLine) tips.push(`<b>目前離線</b><br>叫貨先存在這支手機，連上網路會自動同步，不用重打。<br><button class="btn sm" data-retry="1" style="margin-top:8px">重新連線（重新整理）</button>`);
   if (ST.ord) tips.push(`<b>叫貨資料庫（caixian-order）連不上</b><br><code>${esc(ST.ord)}</code><br>請到 Firebase → caixian-order → Firestore Database，確認已按「建立資料庫」，並在「規則」發布 <code>allow read, write: if true;</code>`);
   if (ST.inv) tips.push(`<b>點貨資料庫（caixian-inventory）讀不到</b><br><code>${esc(ST.inv)}</code><br>叫貨一樣可以用，只是不會顯示庫存`);
   box.innerHTML = tips.map(t => `<div class="panel alert" style="font-size:14px;line-height:1.6;word-break:break-all">${t}</div>`).join("");
   box.classList.toggle("hide", !tips.length);
 }
-let tt; function toast(m, ms = 2000) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), ms) }
+let tt, toastUndoFn = null;
+function toast(m, ms = 2000) { const t = $("#toast"); $("#toastT").textContent = m; $("#toastUndo").classList.add("hide"); toastUndoFn = null; t.classList.remove("has-undo"); t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), ms) }
+/* 一鍵大動作執行後短時間可復原 */
+function toastUndo(m, undo, ms = 8000) { const t = $("#toast"); $("#toastT").textContent = m; $("#toastUndo").classList.remove("hide"); toastUndoFn = undo; t.classList.add("show", "has-undo"); clearTimeout(tt); tt = setTimeout(() => { t.classList.remove("show"); toastUndoFn = null }, ms) }
+$("#toastUndo").onclick = () => { const f = toastUndoFn; toastUndoFn = null; $("#toast").classList.remove("show", "has-undo"); if (f) { f(); toast("已復原") } };
+document.addEventListener("click", e => { if (e.target.closest("[data-retry]")) location.reload() });
+/* 下訂打勾的快照復原：記住改之前的 ck，復原時逐鍵寫回 */
+function ckSnapshot() { return JSON.parse(JSON.stringify((S.ord && S.ord.ck) || {})) }
+function ckRestore(snap, date, sup) { const same = S.date === date && S.sup === sup, cur = same ? ((S.ord && S.ord.ck) || {}) : {}; [...new Set([...Object.keys(snap), ...Object.keys(cur)])].forEach(k => { if (!same || JSON.stringify(snap[k] || null) !== JSON.stringify(cur[k] || null)) store.setCk(date, sup, k, snap[k] || null) }) }
 function dateLabel(d) { const [, m, dd] = d.split("-"); return `${+m}/${+dd}（${"日一二三四五六"[new Date(d + "T00:00").getDay()]}）` }
 
 /* ---- 點貨資料（沿用點貨 App 的格式） ---- */
@@ -1610,6 +1677,7 @@ function sugText(it, sug) { return Object.entries(sug).map(([o, q]) => partText(
 /* ================= boot ================= */
 $("#sync").className = "sync " + (store.mode === "fb" ? "on" : "local");
 $("#sync").title = store.mode === "fb" ? "叫貨資料即時同步" : "本機模式：叫貨資料只存在這支手機";
+showStatus();
 $("#date").value = S.date;
 
 let seeded = false, askedMe = false;
@@ -1749,7 +1817,7 @@ function fixDeadLinks(cfg) {
   return n;
 }
 store.watchOrdCfg(c => {
-  S.ocfg = c; S.ocfgLoaded = true; S.fcCache = {}; vendCache = new WeakMap(); ensureSeed(); relink(); seedMushroom(); fixDGY(); fixDGY2(); fixJCH(); fixCRK(); fixOKRA(); fixKONJ();
+  S.ocfg = c; S.ocfgLoaded = true; showStatus(); S.fcCache = {}; vendCache = new WeakMap(); ensureSeed(); relink(); seedMushroom(); fixDGY(); fixDGY2(); fixJCH(); fixCRK(); fixOKRA(); fixKONJ();
   normWeights();
   if (S.ocfg && !askedMe) { askedMe = true; if (!S.me || !people().includes(S.me)) { S.me = ""; openPeople() } }
   if (S.ocfg && S.ocfg.sups && S.ocfg.sups.length && !(S.ocfg.ver >= 9)) { migrate(); return }
@@ -1924,6 +1992,7 @@ function render() {
   if (S.view === "Set" && !S.draft) renderSet();
   if (S.kp) renderKp();
   renderWho();
+  applyHistLock();
 }
 function ordStats() {
   const L = lines(), its = oItems();
@@ -1933,7 +2002,8 @@ function ordStats() {
 }
 /* ===== 流程進度條：叫貨 → 下訂 → 到貨 → 付款，點哪一段就跳過去 ===== */
 function renderFlow() {
-  const st = ordStats(), n = st.ordered.length, cs = n ? ckStat() : { n: 0, ok: 0 };
+  const st = ordStats(), n = st.ordered.length;
+  const ents = n ? cartEntries(cartItems()) : [], cs = { n: ents.length, ok: ents.filter(e => e.a.st === "ok").length };
   const rr = n ? rvRows() : [], rok = rr.filter(r => r.st !== "no").length;
   let pay = "—", payDone = false;
   if (S.payOrders && S.ord && S.date >= payStart()) {
@@ -1941,11 +2011,37 @@ function renderFlow() {
     Object.keys(today).forEach(pe => { const x = L[akey(S.sup, pe)], d = x && x.days.find(q => q.date === S.date); due += today[pe].a; miss += today[pe].miss; if (d) paid += d.paid });
     pay = due ? `${money(paid)}/${money(due)}` : (miss ? "未定價" : "—"); payDone = due > 0 && paid >= due && !miss;
   }
-  const seg = (v, label, val, done, cur) => `<button class="fs${S.view === v ? " on" : ""}${done ? " done" : ""}" data-v="${v}"><small>${label}</small><b>${val}</b></button>`;
-  $("#flow").innerHTML = seg("Ord", "叫貨", `${n} 項`, n > 0) + `<i>›</i>` + seg("Cart", "下訂", `${cs.ok}/${cs.n}`, cs.n && cs.ok === cs.n) + `<i>›</i>` + seg("Sum", "到貨", `${rok}/${rr.length}`, rr.length && rok === rr.length) + `<i>›</i>` + seg("Pay", "付款", pay, payDone);
+  const seg = (v, label, val, note, done) => `<button class="fs${S.view === v ? " on" : ""}${done ? " done" : ""}" data-v="${v}"><small>${done ? "✓ " : ""}${label}</small><b>${val}</b><em>${note}</em></button>`;
+  $("#flow").innerHTML = seg("Ord", "叫貨", `${n} 項`, "品項數", n > 0) + `<i>›</i>` + seg("Cart", "下訂", `${cs.ok}/${cs.n} 列`, "拆廠商列", cs.n && cs.ok === cs.n) + `<i>›</i>` + seg("Sum", "到貨", `${rok}/${rr.length} 列`, "規格・廠商列", rr.length && rok === rr.length) + `<i>›</i>` + seg("Pay", "付款", pay, pay === "未定價" ? "先填單價" : "已付／應付", payDone);
 }
 $("#flow").onclick = e => { const b = e.target.closest("[data-v]"); if (b) { if (b.dataset.v === "Pay") S.payOrders = null; setView(b.dataset.v) } };
 document.querySelector(".inv-line .dq").onclick = e => { const b = e.target.closest("[data-dq]"); if (!b) return; const d = addDays(today(), +b.dataset.dq); S.date = d; $("#date").value = d; openOrder(); render() };
+/* ===== 歷史日期唯讀：過去的日期預設鎖定編輯，明確解鎖才能改；回到今天自動解除 ===== */
+const histLocked = () => S.date < today() && S.histUnlock !== S.date + "|" + S.sup;
+const HIST_BLOCK = "#list [data-id],[data-fillall],[data-fillcat],#fillAll,#newItemBtn,#noteBtn,[data-newitem],[data-impc],[data-cka],[data-vok],[data-vundo],[data-undo],#cAllOk,#cAllNo,[data-qd],[data-qn],[data-qdel],[data-split],[data-addok],[data-arm],#bulkOpen,[data-rvok],[data-rvcf],[data-rq],[data-rqn],[data-rvnd],[data-rvx],[data-ndv],#rvAll,#rvNone,#fillLast,#pushPrice,[data-tool=push],[data-go]";
+function renderHistBar() {
+  const bar = $("#histBar"); if (!bar) return;
+  const past = S.date < today(), locked = histLocked();
+  bar.classList.toggle("hide", !past);
+  if (!past) return;
+  bar.innerHTML = `<span class="hb-t">${locked ? "🔒 歷史日期・唯讀" : "⚠ 正在編輯歷史日期"}：${dateLabel(S.date)} ${esc(sup().name)}${locked ? "，先解鎖才能改，免得改錯天" : "，改完記得切回今天"}</span>${locked ? `<button id="hbUnlock">解鎖編輯</button>` : ""}<button class="hb-today" id="hbToday">回今天</button>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#hbUnlock")) { S.histUnlock = S.date + "|" + S.sup; render(); toast("已解鎖，可以編輯這一天"); return }
+  if (e.target.closest("#hbToday")) { S.date = today(); $("#date").value = S.date; openOrder(); render(); return }
+}, true);
+document.addEventListener("click", e => {
+  if (!histLocked()) return;
+  if (["Ord", "Cart", "Sum"].includes(S.view) && e.target.closest(HIST_BLOCK)) {
+    e.preventDefault(); e.stopPropagation();
+    toast("這是歷史日期（唯讀）。要改先按上方「解鎖編輯」", 3500);
+  }
+}, true);
+function applyHistLock() {
+  renderHistBar();
+  if (!histLocked()) return;
+  document.querySelectorAll("#vCart input:not(#cq),#vSum input:not(#stkQ),#vSum textarea").forEach(el => { el.readOnly = true });
+}
 function renderTop() {
   const d = S.invDay, st = ordStats();
   let src;
@@ -1961,8 +2057,8 @@ function renderTop() {
   }
   $("#invSrc").innerHTML = src;
   renderNoteDot();
-  const cs = st.ordered.length ? ckStat() : null;
-  $("#ordCnt").textContent = `叫 ${st.ordered.length} 項${cs && cs.n ? `・訂 ${cs.ok}/${cs.n}` : ""}`;
+  const ents = st.ordered.length ? cartEntries(cartItems()) : [], cs = { n: ents.length, ok: ents.filter(e => e.a.st === "ok").length };
+  $("#ordCnt").textContent = `叫 ${st.ordered.length} 項${cs.n ? `・訂 ${cs.ok}/${cs.n} 列` : ""}`;
   document.querySelectorAll(".inv-line .dq [data-dq]").forEach(b => b.classList.toggle("on", addDays(today(), +b.dataset.dq) === S.date));
   if (isClosed(S.date)) $("#invSrc").innerHTML = `<span class="closed">${dateLabel(S.date)} 休市</span>　` + $("#invSrc").innerHTML;
   renderFlow();
@@ -1971,8 +2067,8 @@ function renderTop() {
   const sent = S.ord && S.ord.sent;
   const mod = sent && sent.edited && sent.edited > sent.t;
   $("#sentFlag").innerHTML = sent ? `<span class="sent-flag ${mod ? "m" : "s"}">${mod ? "傳送後有改" : "已傳送 " + hm(sent.t)}</span>` : "";
-  { const cdot = $("#cartDot"); if (cdot) { const n = cs && cs.n ? cs.n - cs.ok : 0; cdot.classList.toggle("hide", !n); cdot.textContent = n } }
-  const dot = $("#navDot"); dot.classList.toggle("hide", !st.miss.length); dot.textContent = st.miss.length;
+  { const cdot = $("#cartDot"); if (cdot) { const n = cs.n - cs.ok; cdot.classList.toggle("hide", !n); cdot.textContent = n ? `未訂${n}` : "" } }
+  const dot = $("#navDot"); dot.classList.toggle("hide", !st.miss.length); dot.textContent = st.miss.length ? `建議${st.miss.length}` : "";
   document.documentElement.style.setProperty("--tabs-top", $("#top").offsetHeight + "px");
 }
 
@@ -2028,9 +2124,11 @@ function rowHtml(it, e) {
 /* 叫貨搜尋：注音／拼音選字時不篩選，打字停一下才重畫清單，不會卡字 */
 let oqT = 0, oqIme = false;
 $("#oq").addEventListener("compositionstart", () => { oqIme = true });
-$("#oq").addEventListener("compositionend", e => { oqIme = false; S.oq = e.target.value; clearTimeout(oqT); oqT = setTimeout(renderOrd, 60) });
-$("#oq").addEventListener("input", e => { if (oqIme || e.isComposing) return; S.oq = e.target.value; clearTimeout(oqT); oqT = setTimeout(renderOrd, 200) });
-$("#ofl").addEventListener("click", e => { const b = e.target.closest("[data-of]"); if (!b) return; S.of = b.dataset.of; renderOrd() });
+const oqSync = () => $("#oqX").classList.toggle("hide", !S.oq);
+$("#oq").addEventListener("compositionend", e => { oqIme = false; S.oq = e.target.value; oqSync(); clearTimeout(oqT); oqT = setTimeout(renderOrd, 60) });
+$("#oq").addEventListener("input", e => { if (oqIme || e.isComposing) return; S.oq = e.target.value; oqSync(); clearTimeout(oqT); oqT = setTimeout(renderOrd, 200) });
+$("#oqX").onclick = () => { $("#oq").value = ""; S.oq = ""; oqSync(); renderOrd() };
+$("#ofl").addEventListener("click", e => { const b = e.target.closest("[data-of]"); if (!b) return; S.of = b.dataset.of; S.oq = ""; $("#oq").value = ""; oqSync(); renderOrd() });
 $("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (!b) return; S.cat = b.dataset.cat; renderOrd(); window.scrollTo(0, 0) });
 $("#list").addEventListener("click", e => {
   if (e.target.closest("[data-fillcat]")) { fillSuggest(itemsOf(S.cat)); return }
@@ -2064,13 +2162,14 @@ $("#suOk").onclick = async () => {
 };
 function fillSuggest(its) {
   if (needMe()) return;
-  const L = lines(), obj = {}; let n = 0;
+  const L = lines(), obj = {}, olds = {}; let n = 0;
   let skip = 0;
-  its.forEach(it => { if (hasQty(L[it.id])) return; const a = analyze(it); if (!a.needAny) return; if (needUnit(it)) { skip++; return } obj[it.id] = mkEntry(it, a.sug, true); n++ });
+  its.forEach(it => { if (hasQty(L[it.id])) return; const a = analyze(it); if (!a.needAny) return; if (needUnit(it)) { skip++; return } obj[it.id] = mkEntry(it, a.sug, true); olds[it.id] = L[it.id] || null; n++ });
   if (!n) return toast(skip ? `${skip} 項還沒設叫貨單位，先點進去設定才能叫` : "沒有需要帶入的建議");
-  if (skip) toast(`有 ${skip} 項還沒設叫貨單位，沒有帶入`, 3000);
-  store.setLines(S.date, S.sup, obj); stampEdit();
-  toast(`已帶入 ${n} 項建議，數量可以再點進去改`);
+  if (n > 1 && !confirm(`帶入建議 ${n} 項？\n會用建議量填進叫貨單，已經叫的不會動。${skip ? `\n（另有 ${skip} 項還沒設叫貨單位，不會帶入）` : ""}`)) return;
+  const date = S.date, sup = S.sup;
+  store.setLines(date, sup, obj); stampEdit();
+  toastUndo(`已帶入 ${n} 項建議，數量可以再點進去改`, () => { Object.entries(olds).forEach(([id, old]) => store.setLine(date, sup, id, old)) });
 }
 function mkEntry(it, vs, sug) {
   const old = lines()[it.id], p = {}, rv = {};
@@ -2488,7 +2587,7 @@ function renderCart() {
     }).join("");
   }
   if (!$("#cq") || !el.contains($("#cq"))) el.innerHTML = `<div id="cTop"></div><div class="cbar"><div class="cbar-r"><input type="search" id="cq" placeholder="搜尋品項或廠商" value="${esc(S.cq || "")}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><div class="seg cv" id="cSeg"></div></div><div class="cchips" id="cChips"></div></div><div id="cBody"></div>`;
-  $("#cTop").innerHTML = `${noteVal().trim() ? `<button class="cnote" id="cNote"><b>📝 備註</b>${esc(noteVal())}<small>點一下編輯，會附在複製給廠商的文字最後</small></button>` : ""}<div class="panel ${done ? "fin" : ""} cart-top"><div><small>已下訂</small><b>${ok} / ${rs.length}</b>${chgN ? `<span class="c o">${chgN} 項數量有改</span>` : ""}</div>
+  $("#cTop").innerHTML = `${noteVal().trim() ? `<button class="cnote" id="cNote"><b>📝 備註</b>${esc(noteVal())}<small>點一下編輯，會附在複製給廠商的文字最後</small></button>` : ""}<div class="panel ${done ? "fin" : ""} cart-top"><div><small>已下訂（拆廠商列；共 ${rs.length} 項品項）</small><b>${cnt.ok} / ${ents.length} 列</b>${cnt.chg ? `<span class="c o">${cnt.chg} 列數量有改</span>` : ""}</div>
     ${done ? `<button class="btn sm" id="cAllNo">全部取消</button>` : `<button class="btn sm okb" id="cAllOk">全部已下訂</button>`}</div>`;
   $("#cSeg").innerHTML = `<button data-cv="vend" class="${mode === "vend" ? "on" : ""}">依廠商</button><button data-cv="cat" class="${mode === "cat" ? "on" : ""}">依分類</button>`;
   $("#cChips").innerHTML = `${chip("no", "未訂", cnt.no, "o")}${chip("ok", "已訂", cnt.ok, "g")}${chip("nov", "沒廠商", cnt.nov, "o")}${chip("nop", "沒價格", cnt.nop, "o")}${chip("chg", "數量有改", cnt.chg, "b")}${f ? `<button class="cc clr" data-cf="">看全部</button>` : ""}`;
@@ -2550,12 +2649,12 @@ $("#vCart").addEventListener("click", async e => {
   if (t.closest("#bulkOpen")) { openBulk(); return }
   if (t.closest("#cNote")) { openNote(); return }
   const vu = t.closest("[data-vundo]");
-  if (vu) { const g = byVendorCart().find(x => x[0] === vu.dataset.vundo); if (!g) return; if (!confirm(`取消「${vu.dataset.vundo}」的全部下訂打勾？（${g[1].length} 項）`)) return; setCkAllocs(g[1].map(x => ({ r: x.r, ai: x.ai })), false); return }
+  if (vu) { const g = byVendorCart().find(x => x[0] === vu.dataset.vundo); if (!g) return; if (!confirm(`取消「${vu.dataset.vundo}」的全部下訂打勾？（${g[1].length} 列）`)) return; const snap = ckSnapshot(), date = S.date, sup = S.sup; setCkAllocs(g[1].map(x => ({ r: x.r, ai: x.ai })), false); return toastUndo(`已取消「${vu.dataset.vundo}」的下訂打勾`, () => ckRestore(snap, date, sup)) }
   const un = t.closest("[data-undo]");
-  if (un) { const gk = un.dataset.undo; const list = cartEntries(cartItems()).filter(en => en.a.st === "ok" && (gk.startsWith("v:") ? (en.a.v || "") === gk.slice(2) : en.r.cat === gk.slice(2))); if (!list.length) return; if (!confirm(`取消這 ${list.length} 項的下訂打勾？`)) return; setCkAllocs(list.map(en => ({ r: en.r, ai: en.ai })), false); return }
-  const vk = t.closest("[data-vok]"); if (vk) { if (needMe()) return; const g = byVendorCart().find(x => x[0] === vk.dataset.vok); if (!g) return; setCkAllocs(g[1].map(x => ({ r: x.r, ai: x.ai })), true); return }
-  if (t.closest("#cAllOk")) { if (needMe()) return; setCk(rs(), true); return toast("全部標記已下訂") }
-  if (t.closest("#cAllNo")) { if (!confirm("取消全部的下訂確認？")) return; setCk(rs(), false); return }
+  if (un) { const gk = un.dataset.undo; const list = cartEntries(cartItems()).filter(en => en.a.st === "ok" && (gk.startsWith("v:") ? (en.a.v || "") === gk.slice(2) : en.r.cat === gk.slice(2))); if (!list.length) return; if (!confirm(`取消這 ${list.length} 列的下訂打勾？`)) return; const snap = ckSnapshot(), date = S.date, sup = S.sup; setCkAllocs(list.map(en => ({ r: en.r, ai: en.ai })), false); return toastUndo(`已取消 ${list.length} 列的下訂打勾`, () => ckRestore(snap, date, sup)) }
+  const vk = t.closest("[data-vok]"); if (vk) { if (needMe()) return; const g = byVendorCart().find(x => x[0] === vk.dataset.vok); if (!g) return; const pend = g[1].filter(x => x.a.st !== "ok").length; if (!confirm(`「${vk.dataset.vok}」全部標記已下訂？（還有 ${pend} 列沒打勾，會一次打完）`)) return; const snap = ckSnapshot(), date = S.date, sup = S.sup; setCkAllocs(g[1].map(x => ({ r: x.r, ai: x.ai })), true); return toastUndo(`「${vk.dataset.vok}」已全部標記已下訂`, () => ckRestore(snap, date, sup)) }
+  if (t.closest("#cAllOk")) { if (needMe()) return; const ents = cartEntries(rs()), pend = ents.filter(e => e.a.st !== "ok").length; if (!confirm(`全部標記已下訂？（共 ${ents.length} 列，還有 ${pend} 列沒打勾）`)) return; const snap = ckSnapshot(), date = S.date, sup = S.sup; setCk(rs(), true); return toastUndo("全部標記已下訂", () => ckRestore(snap, date, sup)) }
+  if (t.closest("#cAllNo")) { const ents = cartEntries(rs()); if (!confirm(`取消全部的下訂確認？（${ents.filter(e => e.a.st === "ok").length} 列已訂會取消）`)) return; const snap = ckSnapshot(), date = S.date, sup = S.sup; setCk(rs(), false); return toastUndo("已取消全部下訂確認", () => ckRestore(snap, date, sup)) }
 });
 /* 搜尋：打字時只重畫下面的清單，輸入框本身不重畫；注音／拼音還在選字時先不篩選，不會卡字 */
 let cqT = 0, cqIme = false;
@@ -3213,7 +3312,7 @@ function bookPanel(amt, canLast) {
   cat = ""; const finHtml = finS.map(r => cardOf(r, true)).join("") || (sq && fin.length ? `<div class="empty" style="padding:12px">已確認裡沒有「${esc(S.sq)}」</div>` : "");
   const cards = (pend.length ? `<div class="bk-sec o"><b>⚠ 未確認 ${pend.length} 項</b><div class="bk-f"><button data-bkf="" class="${!S.bkF ? "on" : ""}">全部 ${pend.length}</button><button data-bkf="q" class="${S.bkF === "q" ? "on" : ""}"${nQ ? "" : " disabled"}>數量 ${nQ}</button><button data-bkf="p" class="${S.bkF === "p" ? "on" : ""}"${nP ? "" : " disabled"}>價格 ${nP}</button></div></div>${pendHtml}` : `<div class="bk-sec ok"><b>✓ 數量和價格都確認好了</b></div>`)
     + (fin.length ? `<div class="bk-sec g"><b>已確認 ${sq ? `${finS.length}/` : ""}${fin.length} 項</b><button class="bk-tg" data-bkfin>${S.bkFinOpen === false && !sq ? "展開 ▾" : "收起 ▴"}</button></div>${S.bkFinOpen === false && !sq ? "" : finHtml}` : "");
-  return `<div class="panel bk-p"><h3>${esc(sup().name)} ${dateLabel(S.date)} <span class="c">${st.ordered.length} 項</span><span class="c ${done === rs.length ? "ok" : "o"}">到貨 ${done}/${rs.length}</span>${bad.length ? `<span class="c bad">${bad.length} 項不符</span>` : ""}</h3>
+  return `<div class="panel bk-p"><h3>${esc(sup().name)} ${dateLabel(S.date)} <span class="c">${st.ordered.length} 項</span><span class="c ${done === rs.length ? "ok" : "o"}">到貨 ${done}/${rs.length} 列</span>${bad.length ? `<span class="c bad">${bad.length} 項不符</span>` : ""}</h3>
     <div class="amt"><div><small>叫貨金額${bad.length ? "（依實收）" : ""}</small><b>${money(amt.a)}</b></div>${amt.miss ? `<span class="c o">${amt.miss} 筆未填價格</span>` : `<span class="c ok">價格都填好了</span>`}</div>
     ${(() => { let kg = 0, am = 0, n = 0; rs.forEach(r => { const e = L[r.id], p = priceOf(e, r.o), w = effWt(r.it, e, r.o); if (p != null && w) { const q = gotQty(e, r.o); kg += q * w.w; am += q * p; n++ } }); return n ? `<p class="muted" style="margin:0 0 8px">有重量的 ${n} 項：共 <b>${fmt(Math.round(kg * 10) / 10)}</b> KG，平均 <b>${fmt(Math.round(am / kg * 10) / 10)}</b> 元/KG</p>` : "" })()}
     <div class="bk-act">${done < rs.length ? `<button class="btn sm okb" id="rvAll">其餘都到齊</button>` : `<button class="btn sm" id="rvNone">取消全部到貨</button>`}${canLast ? `<button class="btn sm" id="fillLast">帶入上次價格</button>` : ""}${bad.length ? `<button class="btn sm warn" id="rvMsg">複製到貨不符通知</button>` : ""}</div>
@@ -3485,16 +3584,20 @@ $("#vSum").addEventListener("click", async e => {
   const rnd = e.target.closest("[data-rvnd]");
   if (rnd) { openRvShort(rnd.dataset.rvnd, rnd.dataset.ro); return }
   const ndv = e.target.closest("[data-ndv]");
-  if (ndv) { const v = ndv.dataset.ndv, rs = rvRows().filter(r => r.st === "no" && rvVend(r) === v); if (!rs.length) return; if (!confirm(`「${v}」今天都沒來？還沒核對的 ${rs.length} 項會標記沒到（原因：廠商沒送）`)) return; rs.forEach(r => { store.setRv(S.date, S.sup, r.id, r.o, 0); store.patchLines(S.date, S.sup, { [r.id]: { rr: { [pk(r.o)]: "廠商沒送" } } }) }); return toast(`${v}：${rs.length} 項標記沒到`) }
+  if (ndv) { const v = ndv.dataset.ndv, rs = rvRows().filter(r => r.st === "no" && rvVend(r) === v); if (!rs.length) return; if (!confirm(`「${v}」今天都沒來？還沒核對的 ${rs.length} 列會標記沒到（原因：廠商沒送）`)) return; const date = S.date, sup = S.sup; rs.forEach(r => { store.setRv(date, sup, r.id, r.o, 0); store.patchLines(date, sup, { [r.id]: { rr: { [pk(r.o)]: "廠商沒送" } } }) }); return toastUndo(`${v}：${rs.length} 列標記沒到`, () => rs.forEach(r => { store.setRv(date, sup, r.id, r.o, null); store.patchLines(date, sup, { [r.id]: { rr: { [pk(r.o)]: null } } }) })) }
   const rvx = e.target.closest("[data-rvx]");
   if (rvx) { if (S.rvDraft) delete S.rvDraft[`${rvx.dataset.rvx}|${pk(rvx.dataset.ro)}`]; store.setRv(S.date, S.sup, rvx.dataset.rvx, rvx.dataset.ro, null); if (rvWhy(rvx.dataset.rvx, rvx.dataset.ro)) store.patchLines(S.date, S.sup, { [rvx.dataset.rvx]: { rr: { [pk(rvx.dataset.ro)]: null } } }); return }
-  if (e.target.closest("#rvNone")) { if (!confirm("取消全部的到貨核對？")) return; rvRows().filter(r => r.st !== "no").forEach(r => store.setRv(S.date, S.sup, r.id, r.o, null)); return toast("已取消到貨核對") }
-  if (e.target.closest("#rvAll")) { const dr = S.rvDraft || {}, all = rvRows().filter(r => r.st === "no"), rs = all.filter(r => dr[`${r.id}|${pk(r.o)}`] == null), skip = all.length - rs.length; rs.forEach(r => store.setRv(S.date, S.sup, r.id, r.o, r.q)); return toast(`${rs.length} 項標記到齊${skip ? `；${skip} 項數量有改，請按「確認實收」` : ""}`) }
+  if (e.target.closest("#rvNone")) { const done = rvRows().filter(r => r.st !== "no"); if (!confirm(`取消全部的到貨核對？（已核對 ${done.length} 列會回到未核對）`)) return; const date = S.date, sup = S.sup, olds = done.map(r => ({ id: r.id, o: r.o, r: r.r })); done.forEach(r => store.setRv(date, sup, r.id, r.o, null)); return toastUndo("已取消到貨核對", () => olds.forEach(x => store.setRv(date, sup, x.id, x.o, x.r))) }
+  if (e.target.closest("#rvAll")) { const dr = S.rvDraft || {}, all = rvRows().filter(r => r.st === "no"), rs = all.filter(r => dr[`${r.id}|${pk(r.o)}`] == null), skip = all.length - rs.length; if (!rs.length) return toast(skip ? `${skip} 列數量有改，請逐項按「確認實收」` : "都核對完了"); if (!confirm(`其餘都到齊？\n還沒核對的 ${rs.length} 列會一次標記「實收＝叫的數量」。${skip ? `\n（${skip} 列數量有改，不會動，請逐項確認）` : ""}`)) return; const date = S.date, sup = S.sup; rs.forEach(r => store.setRv(date, sup, r.id, r.o, r.q)); return toastUndo(`${rs.length} 列標記到齊${skip ? `；${skip} 列數量有改，請按「確認實收」` : ""}`, () => rs.forEach(r => store.setRv(date, sup, r.id, r.o, null))) }
   if (e.target.closest("#rvMsg")) { const t = rvText(); try { await navigator.clipboard.writeText(t) } catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove() } return toast("已複製，貼到 LINE 傳給廠商") }
   if (e.target.closest("#fillLast")) {
-    const last = S.last || {}; let n = 0;
-    ordStats().ordered.forEach(i => { const l = lines()[i.id]; qtyOpts(i, l).forEach(o => { const lp = last[`${i.id}|${pk(o)}`]; if (priceOf(l, o) == null && lp) { store.setPrice(S.date, S.sup, i.id, o, lp.p); n++ } }) });
-    return toast(`已帶入 ${n} 筆上次價格，有變動再改`);
+    const last = S.last || {}, todo = [];
+    ordStats().ordered.forEach(i => { const l = lines()[i.id]; qtyOpts(i, l).forEach(o => { const lp = last[`${i.id}|${pk(o)}`]; if (priceOf(l, o) == null && lp) todo.push({ id: i.id, o, p: lp.p }) }) });
+    if (!todo.length) return toast("沒有可以帶入的上次價格");
+    if (!confirm(`帶入上次價格 ${todo.length} 筆？\n只填還沒填單價的，已經填的不會動。`)) return;
+    const date = S.date, sup = S.sup;
+    todo.forEach(x => store.setPrice(date, sup, x.id, x.o, x.p));
+    return toastUndo(`已帶入 ${todo.length} 筆上次價格，有變動再改`, () => todo.forEach(x => store.setPrice(date, sup, x.id, x.o, null)));
   }
 });
 /* 右側浮動按鈕（電腦在右邊、手機在底部），跟著畫面捲動 */
@@ -3506,6 +3609,14 @@ async function copyLine() {
   store.setSent(S.date, S.sup, { by: S.me, t: Date.now() });
   toast("已複製，貼到 LINE 傳給" + sup().name);
 }
+$("#sumBar").addEventListener("click", e => {
+  const b = e.target.closest("[data-tool]"); if (!b) return;
+  if (b.dataset.tool === "push") return openPush();
+  if (b.dataset.tool === "imp") return $("#utFile").click();
+  if (!ordStats().ordered.length && !confirm("還沒有叫貨，要印空白採購單嗎？")) return;
+  if (b.dataset.tool === "print") return printSheet();
+  if (b.dataset.tool === "xlsx") return exportXlsx();
+});
 $("#fab").addEventListener("click", e => {
   const b = e.target.closest("[data-fab]"); if (!b) return;
   if (b.dataset.fab === "line") return copyLine();
@@ -3790,7 +3901,8 @@ function payTodayPanel() {
 function renderPay() {
   if (!S.payOrders) { if (!S.payLoading) loadPayData(); $("#vPay").innerHTML = `<div class="empty">讀取帳款中…</div>`; return }
   const L = ledger(), all = Object.values(L).sort((a, b) => (b.left > 0) - (a.left > 0) || b.left - a.left);
-  const fs = S.paySup && all.some(x => x.sup === S.paySup) ? S.paySup : "", list = fs ? all.filter(x => x.sup === fs) : all;
+  const fs = S.paySup && all.some(x => x.sup === S.paySup) ? S.paySup : "", pq = norm(S.payQ || "");
+  const list = all.filter(x => (!fs || x.sup === fs) && (!pq || norm(x.pe + " " + supName(x.sup)).includes(pq)));
   const tot = list.reduce((n, x) => n + x.left, 0), open = S.payOpen || "";
   const supIds = [...new Set([...sups().map(q => q.id), ...all.map(x => x.sup)])].filter(id => all.some(x => x.sup === id));
   const card = x => { const un = x.days.filter(d => d.left > 0 || d.miss);
@@ -3804,16 +3916,19 @@ function renderPay() {
       <div class="pay-b">${x.left > 0 ? `<button class="btn ${x.m === "bank" ? "pri" : "okb"}" data-pay="${esc(x.ak)}" data-amt="${x.left}">${x.m === "bank" ? "記錄匯款" : x.m === "weekly" ? "付週帳" : "付現金"} ${money(x.left)}</button>` : ""}<button class="btn" data-pay="${esc(x.ak)}" data-amt="">其他金額</button></div>
       ${x.pays.length ? `<div class="pay-hist">${x.pays.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, open === x.ak ? 999 : 3).map(p => payRow(p)).join("")}</div>` : ""}
     </div>` };
-  $("#vPay").innerHTML = `
+  if (!$("#payBody") || !$("#vPay").contains($("#payBody"))) $("#vPay").innerHTML = `<div class="pay-tools"><input type="search" id="payQ" placeholder="搜尋廠商" value="${esc(S.payQ || "")}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="payQX" class="${S.payQ ? "" : "hide"}" aria-label="清除搜尋">✕</button></div><div id="payBody"></div>`;
+  $("#payQX").classList.toggle("hide", !S.payQ);
+  $("#payBody").innerHTML = `
   <div class="panel pay-top"><div><small>${fs ? esc(supName(fs)) + " " : "全部"}未付（${dateLabel(payStart()).replace(/（.）/, "")} 起）</small><b>${money(tot)}</b></div><button class="btn sm" id="payXlsx">匯出付款紀錄</button><button class="btn sm" id="payReload">重新整理</button></div>
   ${supIds.length > 1 ? `<div class="pay-sf"><button data-psup="" class="${fs ? "" : "on"}">全部</button>${supIds.map(id => `<button data-psup="${esc(id)}" class="${fs === id ? "on" : ""}">${esc(supName(id))}<b>${money(all.filter(x => x.sup === id).reduce((n, x) => n + x.left, 0))}</b></button>`).join("")}</div>` : ""}
   ${list.length ? supIds.filter(id => !fs || id === fs).map(id => { const g = list.filter(x => x.sup === id); if (!g.length) return "";
-    return `<div class="pay-sup"><b>${esc(supName(id))}</b><span>${g.length} 家　未付 ${money(g.reduce((n, x) => n + x.left, 0))}</span></div>${g.map(card).join("")}` }).join("") : `<div class="empty">還沒有帳款。叫貨單填了單價後，這裡會自動算出要付每家多少錢。</div>`}
-  <div class="panel"><h3>帳款起算日</h3><p class="muted" style="margin:0 0 8px">這天以前的叫貨和付款都不算進帳款</p>
-    <div style="display:flex;gap:8px"><input type="date" class="in" id="payStartIn" value="${payStart()}" style="flex:1"><button class="btn sm" id="payStartOk" style="padding:10px 14px">套用</button></div></div>
-  <div class="panel"><h3>付款方式設定</h3><p class="muted" style="margin:0 0 8px">每家預設用哪種方式付，會決定按鈕的文字和提醒。各叫貨廠商分開設定</p>
+    const open = g.filter(x => x.left > 0 || x.miss), fin = g.filter(x => !(x.left > 0 || x.miss));
+    return `<div class="pay-sup"><b>${esc(supName(id))}</b><span>${g.length} 家　未付 ${money(g.reduce((n, x) => n + x.left, 0))}</span></div>${open.map(card).join("")}${fin.length ? `<details class="panel pay-fold" data-fold="fin:${esc(id)}"${pq || (S.payFold || {})["fin:" + id] ? " open" : ""}><summary>✓ 已付清 ${fin.length} 家</summary>${fin.map(card).join("")}</details>` : ""}` }).join("") : `<div class="empty">${pq ? `找不到「${esc(S.payQ)}」` : "還沒有帳款。叫貨單填了單價後，這裡會自動算出要付每家多少錢。"}</div>`}
+  <details class="panel pay-fold" data-fold="start"${(S.payFold || {}).start ? " open" : ""}><summary>帳款起算日</summary><p class="muted" style="margin:0 0 8px">這天以前的叫貨和付款都不算進帳款</p>
+    <div style="display:flex;gap:8px"><input type="date" class="in" id="payStartIn" value="${payStart()}" style="flex:1"><button class="btn sm" id="payStartOk" style="padding:10px 14px">套用</button></div></details>
+  <details class="panel pay-fold" data-fold="pm"${(S.payFold || {}).pm ? " open" : ""}><summary>付款方式設定</summary><p class="muted" style="margin:0 0 8px">每家預設用哪種方式付，會決定按鈕的文字和提醒。各叫貨廠商分開設定</p>
     ${supIds.map(id => { const g = all.filter(x => x.sup === id); return g.length ? `<div class="pay-sup sm"><b>${esc(supName(id))}</b></div>` + g.map(x => `<div class="pmset"><span>${esc(x.pe)}</span><div class="seg">${Object.entries(PAY_M).map(([k, v]) => `<button class="${x.m === k ? "on" : ""}" data-pm="${esc(x.ak)}" data-mv="${k}">${v}</button>`).join("")}</div></div>`).join("") : "" }).join("") || `<p class="muted">有帳款後才會出現</p>`}
-  </div>`;
+  </details>`;
 }
 function payRow(p) { return `<div class="py-r"><span class="d">${dateLabel(p.date).replace(/（.）/, "")}</span><span class="m">${p.m === "bank" ? "匯款" : "現金"}</span><span class="w">${esc(p.by || "")}${p.note ? `・${esc(p.note)}` : ""}${p.adj ? `・抹零${money(p.adj)}` : ""}</span><b>${money(p.amt)}</b><button class="x" data-delpay="${p.id}" aria-label="刪除這筆付款">✕</button></div>` }
 /* ---- 付款表單 ---- */
@@ -3844,13 +3959,20 @@ $("#pyOk").onclick = () => {
   const p = S.py, v = Math.round(+$("#pyAmt").value.replace(/[,$，]/g, "") * 100) / 100;
   if (!(v > 0)) return toast("請輸入金額");
   const adj = $("#pyAdj").checked && !$("#pyAdjW").classList.contains("hide") ? Math.round((p.due - v) * 100) / 100 : 0;
+  if (p.due && v >= p.due && !confirm(`付給 ${p.pe} ${money(v)}（全額付清）？\n方式：${p.m === "bank" ? "匯款" : "現金"}，付款人：${p.by || S.me}${adj ? `，抹零 ${money(adj)}` : ""}`)) return;
   const rec = { id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), pe: p.pe, sup: p.sup, amt: v, m: p.m, by: p.by || S.me, date: $("#pyDate").value || today(), t: Date.now(), note: $("#pyNote").value.trim(), ...(adj ? { adj } : {}), ...(p.forDate ? { for: p.forDate } : {}) };
   store.addPay(rec); closeSheets(); S.py = null;
-  toast(`已記錄：付 ${supName(p.sup)}・${p.pe} ${money(v)}${adj ? `（抹零 ${money(adj)}）` : ""}`);
+  toastUndo(`已記錄：付 ${supName(p.sup)}・${p.pe} ${money(v)}${adj ? `（抹零 ${money(adj)}）` : ""}`, () => store.delPay(rec.id));
 };
+let payQT = 0, payQIme = false;
+$("#vPay").addEventListener("compositionstart", e => { if (e.target.id === "payQ") payQIme = true });
+$("#vPay").addEventListener("compositionend", e => { if (e.target.id === "payQ") { payQIme = false; S.payQ = e.target.value; clearTimeout(payQT); payQT = setTimeout(renderPay, 60) } });
+$("#vPay").addEventListener("input", e => { if (e.target.id !== "payQ" || payQIme || e.isComposing) return; S.payQ = e.target.value; clearTimeout(payQT); payQT = setTimeout(renderPay, 180) });
+$("#vPay").addEventListener("toggle", e => { const d = e.target.closest && e.target.closest("[data-fold]"); if (d) (S.payFold ||= {})[d.dataset.fold] = d.open }, true);
+$("#vPay").addEventListener("click", e => { if (e.target.closest("#payQX")) { S.payQ = ""; const q = $("#payQ"); if (q) q.value = ""; renderPay() } });
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-pay]"); if (b && (b.closest("#vPay") || b.closest("#vSum"))) return openPay(b.dataset.pay, b.dataset.amt, b.dataset.for);
-  const d = e.target.closest("[data-delpay]"); if (d) { const p = (S.pays || []).find(x => x.id === d.dataset.delpay); if (p && confirm(`刪除這筆付款？\n${p.sup ? supName(p.sup) + "・" : ""}${p.pe} ${money(p.amt)}（${p.date}）`)) store.delPay(p.id); return }
+  const d = e.target.closest("[data-delpay]"); if (d) { const p = (S.pays || []).find(x => x.id === d.dataset.delpay); if (p && confirm(`刪除這筆付款？\n${p.sup ? supName(p.sup) + "・" : ""}${p.pe} ${money(p.amt)}（${p.date}）`)) { store.delPay(p.id); toastUndo("已刪除這筆付款", () => store.addPay(p)) } return }
   const ps = e.target.closest("[data-psup]"); if (ps) { S.paySup = ps.dataset.psup; renderPay(); return }
   const o = e.target.closest("[data-open]"); if (o) { S.payOpen = o.dataset.open; renderPay(); return }
   const pm = e.target.closest("[data-pm]");
