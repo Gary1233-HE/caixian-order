@@ -516,6 +516,21 @@ select.in{appearance:auto}
 .toast.show{opacity:1}
 .sbar{display:flex;gap:8px;margin-top:10px}
 .sbar input{flex:1;min-width:0;border:2px solid var(--ink);border-radius:12px;padding:9px 12px;font-size:17px;background:#fff}
+/* 加速：連續叫貨／連續下訂 */
+#seqBtn{border-color:#2E7A4C!important;background:#2E7A4C!important;color:#fff!important;font-weight:900}
+.kp-seq{display:flex;align-items:center;gap:8px;background:#EAF6EE;border-bottom:2px solid #BFE3CB;padding:8px 12px;font-weight:900;font-size:15px}
+.kp-seq span{flex:1}.kp-seq button{min-height:44px;padding:8px 14px;border-radius:10px;background:#fff;border:1.5px solid #2E7A4C;color:#1E6B3B;font-weight:900}
+.kp-quick2{display:grid;grid-template-columns:1.4fr .7fr .7fr 1fr;gap:6px}
+.kp-quick2 button{min-height:48px;border:1px solid var(--line);border-radius:10px;padding:10px 2px;font-size:15px;font-weight:900;background:var(--paper)}
+.kp-quick2 button:disabled{opacity:.4}.kp-quick2 .skip{color:var(--warn);border-color:#E8B4AE;background:#FFF5F4}
+.vg.hl{outline:3px solid #2E7A4C;outline-offset:2px}
+.vg-b{flex-wrap:wrap;justify-content:flex-end}
+.cvbar{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}
+.cvbar::-webkit-scrollbar{display:none}
+.cvbar .cvp{flex:none;font-weight:900;font-size:14px}
+.cvbar button{flex:none;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:14px}
+.cvbar button.pend{border-color:#E07B00;color:#9A5200;background:#FFF7EC}
+.cvbar button.done{color:var(--ok);border-color:#BFE3CB;background:#F1FAF4}
 @media (min-width:700px){main,.tabs{max-width:760px;margin:0 auto}.rows{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}}
 
 .pay-top{display:flex;align-items:center;gap:8px}.pay-top div{margin-right:auto}.pay-top small{display:block;font-size:12px;color:var(--muted)}.pay-top b{font-family:var(--mono);font-size:28px}
@@ -759,7 +774,7 @@ details.pay-fold[open]>summary::after{content:"▴"}
 
 <div id="histBar" class="hist-bar hide"></div>
 <div id="status" class="hide" style="padding:0 12px;max-width:760px;margin:0 auto"></div>
-<div id="vOrd"><div class="obar"><input type="search" id="oq" placeholder="搜尋品項" autocomplete="off"><button id="oqX" class="hide" aria-label="清除搜尋" style="flex:none;width:48px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:900;color:var(--muted)">✕</button><div class="ofl" id="ofl"><button data-of="all" class="on">全部</button><button data-of="sug">建議要叫</button><button data-of="ord">已叫</button></div><div class="obar-b"><button id="newItemBtn">＋ 清單沒有的品項</button><button id="noteBtn">📝 備註<i id="noteDot" class="nd hide"></i></button></div></div><div class="tabs" id="tabs"></div><main id="list"></main></div>
+<div id="vOrd"><div class="obar"><input type="search" id="oq" placeholder="搜尋品項" autocomplete="off"><button id="oqX" class="hide" aria-label="清除搜尋" style="flex:none;width:48px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:900;color:var(--muted)">✕</button><div class="ofl" id="ofl"><button data-of="all" class="on">全部</button><button data-of="sug">建議要叫</button><button data-of="ord">已叫</button></div><div class="obar-b"><button id="seqBtn">▶ 連續叫貨</button><button id="newItemBtn">＋ 清單沒有的品項</button><button id="noteBtn">📝 備註<i id="noteDot" class="nd hide"></i></button></div></div><div class="tabs" id="tabs"></div><main id="list"></main></div>
 <main id="vCart" class="hide"></main>
 <div id="sumBar" class="sumbar hide"><div class="sb-r"><input type="search" id="sq" placeholder="搜尋到貨品項（品名、規格、廠商）" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="sqX" class="hide" aria-label="清除搜尋">✕</button></div><div class="sum-tools"><button class="st-print" data-tool="print">列印採購單</button><button class="st-xlsx" data-tool="xlsx">匯出 Excel</button><button class="st-imp" data-tool="imp">匯入總表</button><button class="st-push" data-tool="push">送到採鮮報價</button></div></div>
 <main id="vSum" class="hide"></main>
@@ -791,6 +806,7 @@ details.pay-fold[open]>summary::after{content:"▴"}
     <input class="su-in" id="suSpec" placeholder="沒有規格就空著" autocomplete="off" enterkeyhint="done">
     <button class="su-ok" id="suOk">儲存並開始叫貨</button>
   </div>
+  <div class="kp-seq hide" id="kpSeq"><span id="kpSeqT"></span><button id="kpSeqUndo">復原上一項</button></div>
   <div class="kp-body">
     <div class="kp-info">
       <div class="stk"><small id="kpStkL">庫存</small><b id="kpStk"></b></div>
@@ -804,6 +820,12 @@ details.pay-fold[open]>summary::after{content:"▴"}
       <button class="sg" id="kpSug">帶入建議</button>
       <button data-k="half">½</button>
       <button id="kpClear">清除</button>
+    </div>
+    <div class="kp-quick2">
+      <button id="kpPrevSame">同上次</button>
+      <button id="kpMinus" aria-label="減一">－1</button>
+      <button id="kpPlus" aria-label="加一">＋1</button>
+      <button class="skip hide" id="kpSkip">不用叫</button>
     </div>
     <div class="kp-grid">
       <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
@@ -2018,7 +2040,7 @@ $("#flow").onclick = e => { const b = e.target.closest("[data-v]"); if (b) { if 
 document.querySelector(".inv-line .dq").onclick = e => { const b = e.target.closest("[data-dq]"); if (!b) return; const d = addDays(today(), +b.dataset.dq); S.date = d; $("#date").value = d; openOrder(); render() };
 /* ===== 歷史日期唯讀：過去的日期預設鎖定編輯，明確解鎖才能改；回到今天自動解除 ===== */
 const histLocked = () => S.date < today() && S.histUnlock !== S.date + "|" + S.sup;
-const HIST_BLOCK = "#list [data-id],[data-fillall],[data-fillcat],#fillAll,#newItemBtn,#noteBtn,[data-newitem],[data-impc],[data-cka],[data-vok],[data-vundo],[data-undo],#cAllOk,#cAllNo,[data-qd],[data-qn],[data-qdel],[data-split],[data-addok],[data-arm],#bulkOpen,[data-rvok],[data-rvcf],[data-rq],[data-rqn],[data-rvnd],[data-rvx],[data-ndv],#rvAll,#rvNone,#fillLast,#pushPrice,[data-tool=push],[data-go]";
+const HIST_BLOCK = "#seqBtn,[data-vsent],#list [data-id],[data-fillall],[data-fillcat],#fillAll,#newItemBtn,#noteBtn,[data-newitem],[data-impc],[data-cka],[data-vok],[data-vundo],[data-undo],#cAllOk,#cAllNo,[data-qd],[data-qn],[data-qdel],[data-split],[data-addok],[data-arm],#bulkOpen,[data-rvok],[data-rvcf],[data-rq],[data-rqn],[data-rvnd],[data-rvx],[data-ndv],#rvAll,#rvNone,#fillLast,#pushPrice,[data-tool=push],[data-go]";
 function renderHistBar() {
   const bar = $("#histBar"); if (!bar) return;
   const past = S.date < today(), locked = histLocked();
@@ -2073,6 +2095,7 @@ function renderTop() {
 }
 
 function renderOrd() {
+  { const sb = $("#seqBtn"); if (sb) { const n = seqRemaining(); sb.textContent = n ? `▶ 連續叫貨・剩 ${n} 項` : "▶ 連續叫貨"; sb.disabled = !n } }
   const L = lines(), q = norm(S.oq || ""), of = S.of || "all";
   /* 這家廠商還沒有品項：直接給「從點貨帶入」按鈕 */
   if (!oItems().length) {
@@ -2166,10 +2189,9 @@ function fillSuggest(its) {
   let skip = 0;
   its.forEach(it => { if (hasQty(L[it.id])) return; const a = analyze(it); if (!a.needAny) return; if (needUnit(it)) { skip++; return } obj[it.id] = mkEntry(it, a.sug, true); olds[it.id] = L[it.id] || null; n++ });
   if (!n) return toast(skip ? `${skip} 項還沒設叫貨單位，先點進去設定才能叫` : "沒有需要帶入的建議");
-  if (n > 1 && !confirm(`帶入建議 ${n} 項？\n會用建議量填進叫貨單，已經叫的不會動。${skip ? `\n（另有 ${skip} 項還沒設叫貨單位，不會帶入）` : ""}`)) return;
   const date = S.date, sup = S.sup;
   store.setLines(date, sup, obj); stampEdit();
-  toastUndo(`已帶入 ${n} 項建議，數量可以再點進去改`, () => { Object.entries(olds).forEach(([id, old]) => store.setLine(date, sup, id, old)) });
+  toastUndo(`已帶入 ${n} 項建議，數量可以再點進去改${skip ? `；${skip} 項沒設單位未帶入` : ""}`, () => { Object.entries(olds).forEach(([id, old]) => store.setLine(date, sup, id, old)) });
 }
 function mkEntry(it, vs, sug) {
   const old = lines()[it.id], p = {}, rv = {};
@@ -2182,6 +2204,77 @@ function mkEntry(it, vs, sug) {
   const a = analyze(it);
   return { vs, by: S.me, t: Date.now(), n: it.n, c: it.c, ...(Object.keys(p).length ? { p } : {}), ...(Object.keys(rv).length ? { rv } : {}), ...(Object.keys(wt).length ? { wt } : {}), ...(Object.keys(vd).length ? { vd } : {}), ...(Object.keys(pi).length ? { pi } : {}), ...(Object.keys(rr).length ? { rr } : {}), ...(a.needAny ? { sg: a.sug } : {}), ...(sug ? { sug: true } : {}) };
 }
+/* ================= 加速：連續叫貨 =================
+   只處理「建議要叫」未叫品項，一項一畫面（重用鍵盤畫面）；不用叫記在本機（同日期同來源），
+   沒設叫貨單位的跳過並提示，不亂填。寫入走既有 commitKp/setLine，單位與拆廠商邏輯不變。 */
+function seqSkipKey() { return S.date + "|" + S.sup }
+function seqSkips() { try { return new Set((JSON.parse(localStorage.getItem("caixian-order-skip") || "{}"))[seqSkipKey()] || []) } catch { return new Set() } }
+function seqSaveSkips(set) { try { const all = JSON.parse(localStorage.getItem("caixian-order-skip") || "{}"); all[seqSkipKey()] = [...set]; localStorage.setItem("caixian-order-skip", JSON.stringify(all)) } catch {} }
+function seqQueue() { const sk = seqSkips(); return ordStats().miss.filter(i => !sk.has(i.id)) }
+function seqRemaining() { return seqQueue().filter(i => !needUnit(i)).length }
+function startSeq() {
+  if (needMe()) return;
+  if (histLocked()) return toast("這是歷史日期（唯讀）。要改先按上方「解鎖編輯」", 3500);
+  const q = seqQueue(), noUnit = q.filter(i => needUnit(i)), queue = q.filter(i => !needUnit(i)).map(i => i.id);
+  if (!queue.length) return toast(noUnit.length ? `${noUnit.length} 項還沒設叫貨單位，先點進去設定才能叫` : "建議要叫的都處理完了");
+  S.seq = { queue, idx: 0, hist: [], called: 0, skipped: 0 };
+  if (noUnit.length) toast(`跳過 ${noUnit.length} 項沒設單位的品項`, 3000);
+  openKp(queue[0]);
+}
+function seqSnap(id) { const e = lines()[id]; return e ? JSON.parse(JSON.stringify(e)) : null }
+function seqAdvance() {
+  const sq = S.seq; if (!sq) return;
+  sq.idx++;
+  while (sq.idx < sq.queue.length && hasQty(lines()[sq.queue[sq.idx]])) sq.idx++;
+  if (sq.idx >= sq.queue.length) {
+    const done = sq; S.seq = null; closeKp();
+    if (confirm(`連續叫貨完成：叫了 ${done.called} 項、不用叫 ${done.skipped} 項。\n去「下訂」傳給廠商？`)) setView("Cart");
+    return;
+  }
+  openKp(sq.queue[sq.idx]);
+}
+function seqCommitAdvance() {
+  const sq = S.seq, id = S.kp.id;
+  sq.hist.push({ id, old: seqSnap(id), skip: false });
+  commitKp(); sq.called++;
+  const sk = seqSkips(); if (sk.delete(id)) seqSaveSkips(sk);
+  seqAdvance();
+}
+function seqSkipCurrent() {
+  const sq = S.seq, id = S.kp.id;
+  sq.hist.push({ id, old: seqSnap(id), skip: true });
+  const sk = seqSkips(); sk.add(id); seqSaveSkips(sk);
+  sq.skipped++; S.kp.touched = {};
+  seqAdvance();
+}
+function seqUndoPrev() {
+  const sq = S.seq; if (!sq || !sq.hist.length) return toast("沒有上一項可以復原");
+  const h = sq.hist.pop();
+  if (h.skip) { const sk = seqSkips(); sk.delete(h.id); seqSaveSkips(sk); sq.skipped = Math.max(0, sq.skipped - 1) }
+  else { store.setLine(S.date, S.sup, h.id, h.old); stampEdit(); sq.called = Math.max(0, sq.called - 1) }
+  sq.idx = Math.max(0, sq.queue.indexOf(h.id));
+  openKp(h.id);
+  /* 本機資料可能還沒同步回來，先用快照把畫面數量還原 */
+  const k = S.kp, tot = {};
+  if (h.old && h.old.vs) Object.entries(h.old.vs).forEach(([key, q]) => { if (q > 0) { const b = specKeyOf(oById(h.id), key); tot[b] = (tot[b] || 0) + q } });
+  k.ks.forEach(o => { k.bufs[o] = tot[o] ? fmt(tot[o]) : ""; k.fresh[o] = true }); k.touched = {};
+  renderKp(); toast("已復原上一項");
+}
+$("#seqBtn").onclick = startSeq;
+$("#kpSkip").onclick = () => { if (S.seq) seqSkipCurrent() };
+$("#kpSeqUndo").onclick = seqUndoPrev;
+$("#kpPrevSame").onclick = () => {
+  const k = S.kp, it = oById(k.id), pe = S.prev && S.prev.lines && S.prev.lines[k.id];
+  if (!pe || !hasQty(pe)) return toast("沒有上次叫貨紀錄");
+  const tot = {}; Object.entries(pe.vs).forEach(([key, q]) => { if (q > 0) { const b = specKeyOf(it, key); tot[b] = (tot[b] || 0) + q } });
+  let any = false;
+  k.ks.forEach(o => { if (tot[o] > 0) { k.bufs[o] = fmt(tot[o]); k.fresh[o] = true; k.touched[o] = true; any = true } });
+  if (!any) return toast("上次的規格和現在不同，請手動輸入");
+  if (S.seq) seqCommitAdvance(); else renderKp();
+};
+const kpStep1 = d => { const k = S.kp, o = k.o; const v = Math.max(0, Math.round(((kpNum(o) || 0) + d) * 100) / 100); k.bufs[o] = v ? fmt(v) : ""; k.fresh[o] = false; k.touched[o] = true; renderKp() };
+$("#kpPlus").onclick = () => kpStep1(1);
+$("#kpMinus").onclick = () => kpStep1(-1);
 /* ================= keypad ================= */
 function needMe() { if (!S.me) { openPeople(); return true } return false }
 function openKp(id) {
@@ -2247,6 +2340,11 @@ function renderKp() {
   }
   { const cv = $("#kpConv"), cr = a.convRow; cv.classList.toggle("hide", !cr || !S.invDay || a.stale);
     if (cr && !cv.classList.contains("hide")) { $("#kpConvT").textContent = `${cr.inv.n}：點貨一次點「${iUnits(cr.inv)[0]}」，叫貨是「${unitLabel(it, cr.o)}」`; $("#kpConvO").textContent = unitLabel(it, cr.o); $("#kpConvI").textContent = iUnits(cr.inv)[0]; cv.dataset.inv = cr.inv.id; cv.dataset.it = it.id } }
+  { const sq = S.seq, bar = $("#kpSeq"); bar.classList.toggle("hide", !sq);
+    if (sq) $("#kpSeqT").textContent = `連續叫貨 ${Math.min(sq.idx + 1, sq.queue.length)}/${sq.queue.length}・剩 ${sq.queue.length - sq.idx} 項`;
+    $("#kpSkip").classList.toggle("hide", !sq);
+    const pe2 = S.prev && S.prev.lines && S.prev.lines[k.id], ps = $("#kpPrevSame");
+    ps.disabled = !(pe2 && hasQty(pe2)); ps.textContent = pe2 && hasQty(pe2) ? `同上次 ${lineText(it, pe2)}` : "同上次"; }
   const sg = $("#kpSug"); sg.disabled = !a.needAny; sg.textContent = a.needAny ? `帶入建議 ${sugText(it, a.sug)}` : "沒有建議量";
 }
 function commitKp() {
@@ -2284,8 +2382,8 @@ $("#kp").addEventListener("click", ev => {
   else { if (b === "0") b = ""; if (b.replace(".", "").length < 6) b += key }
   k.bufs[o] = b; renderKp();
 });
-$("#kpGo").onclick = () => { commitKp(); step(1) };
-$("#kpPrevBtn").onclick = () => { commitKp(); step(-1) };
+$("#kpGo").onclick = () => { if (S.seq) { if (!Object.keys(S.kp.touched).length) return toast("先選數量，或按「不用叫」跳過"); seqCommitAdvance(); return } commitKp(); step(1) };
+$("#kpPrevBtn").onclick = () => { if (S.seq) return seqUndoPrev(); commitKp(); step(-1) };
 async function saveConv(itId, invId, v) {
   v = +v; if (!(v > 0)) return toast("輸入大於 0 的數字");
   const cfg = JSON.parse(JSON.stringify(S.ocfg)), x = cfg.sups.find(q => q.id === S.sup), it = x && x.items.find(i => i.id === itId); if (!it) return;
@@ -2297,10 +2395,10 @@ $("#kpConvIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.pre
 $("#kpSug").onclick = () => {
   const k = S.kp, it = oById(k.id), a = analyze(it); if (!a.needAny) return;
   Object.entries(a.sug).forEach(([o, q]) => { if (k.ks.includes(o)) { k.bufs[o] = fmt(q); k.fresh[o] = true; k.touched[o] = true } });
-  renderKp();
+  if (S.seq) seqCommitAdvance(); else renderKp();
 };
 $("#kpClear").onclick = () => { const k = S.kp; store.setLine(S.date, S.sup, k.id, null); stampEdit(); k.ks.forEach(o => { k.bufs[o] = ""; k.fresh[o] = true }); k.touched = {}; renderKp() };
-$("#kpClose").onclick = () => { commitKp(); closeKp() };
+$("#kpClose").onclick = () => { if (S.seq) { S.seq = null; toast("已離開連續叫貨") } commitKp(); closeKp() };
 /* 實體鍵盤：開著中文輸入法（注音）時，數字鍵的 e.key 可能是 "Process"，改用 e.code 判斷 */
 function keyOf(e) {
   const c = e.code || "";
@@ -2573,9 +2671,9 @@ function renderCart() {
       const { all, pend } = meta(v), n = all.length, okn = n - pend, sum = all.reduce((t, x) => t + (x.a.p != null ? x.a.p * x.a.q : 0), 0), np = all.filter(x => x.a.p == null).length;
       const c = vc[v], txt = v ? vendorText(v, all) : "", cs = v ? (!c ? "no" : c.q === txt ? "ok" : "chg") : "";
       const div = pend === 0 && v && !sawFin && !f ? (sawFin = true, `<div class="vg-div">✓ 已訂完成的廠商</div>`) : "";
-      return div + `<div class="vg${pend === 0 ? " fin" : ""}${v ? "" : " none"}">
+      return div + `<div class="vg${pend === 0 ? " fin" : ""}${v ? "" : " none"}${S.cartHl === v && v ? " hl" : ""}" data-vg="${esc(v)}">
         <div class="vg-h"><div class="vg-t"><b>${v ? esc(v) : "未指定廠商"}</b><span class="vg-n">${okn}/${n} 已訂</span>${v ? `<span class="vg-s">${money(sum)}${np ? `<small>＋${np}筆未定價</small>` : ""}</span>` : ""}</div>
-          <div class="vg-b">${v ? `<button class="btn sm vline" data-vline="${esc(v)}" title="打開 LINE，叫貨文字已經填好">LINE</button><button class="btn sm${cs === "ok" ? "" : " pri"}" data-vcopy="${esc(v)}">${cs === "ok" ? "再複製" : "複製"}</button>${pend ? `<button class="btn sm okb" data-vok="${esc(v)}">全訂</button>` : `<button class="btn sm warn" data-vundo="${esc(v)}">取消全訂</button>`}` : `<button class="btn sm pri" id="bulkOpen">一次指定廠商</button>`}</div></div>
+          <div class="vg-b">${v ? `<button class="btn sm vline" data-vline="${esc(v)}" title="打開 LINE，叫貨文字已經填好">LINE</button><button class="btn sm${cs === "ok" ? "" : " pri"}" data-vcopy="${esc(v)}">${cs === "ok" ? "再複製" : "複製"}</button>${pend ? `<button class="btn sm okb" data-vsent="${esc(v)}">已傳，全訂</button><button class="btn sm" data-vok="${esc(v)}">全訂</button>` : `<button class="btn sm warn" data-vundo="${esc(v)}">取消全訂</button>`}` : `<button class="btn sm pri" id="bulkOpen">一次指定廠商</button>`}</div></div>
         ${v ? `<div class="vcp2 ${cs}">${cs === "ok" ? `✓ 已複製 ${esc(c.by || "")} ${hm(c.t)}` : cs === "chg" ? "複製後有改，要再複製" : "還沒複製給這家"}</div>` : `<div class="vcp2 chg">這些還沒指定廠商：點「選廠商」，或用「一次指定廠商」</div>`}
         ${rowsOf(list, "v:" + v)}</div>`;
     }).join("");
@@ -2586,14 +2684,19 @@ function renderCart() {
       return `<div class="vg"><div class="vg-h"><div class="vg-t"><span class="cdot" style="background:${catColor(cat)}"></span><b>${esc(cat)}</b><span class="vg-n">${okn}/${all.length} 已訂</span></div></div>${rowsOf(list, "c:" + cat)}</div>`;
     }).join("");
   }
-  if (!$("#cq") || !el.contains($("#cq"))) el.innerHTML = `<div id="cTop"></div><div class="cbar"><div class="cbar-r"><input type="search" id="cq" placeholder="搜尋品項或廠商" value="${esc(S.cq || "")}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><div class="seg cv" id="cSeg"></div></div><div class="cchips" id="cChips"></div></div><div id="cBody"></div>`;
+  if (!$("#cq") || !el.contains($("#cq"))) el.innerHTML = `<div id="cTop"></div><div class="cbar"><div class="cbar-r"><input type="search" id="cq" placeholder="搜尋品項或廠商" value="${esc(S.cq || "")}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><div class="seg cv" id="cSeg"></div></div><div class="cchips" id="cChips"></div><div class="cvbar" id="cVBar"></div></div><div id="cBody"></div>`;
   $("#cTop").innerHTML = `${noteVal().trim() ? `<button class="cnote" id="cNote"><b>📝 備註</b>${esc(noteVal())}<small>點一下編輯，會附在複製給廠商的文字最後</small></button>` : ""}<div class="panel ${done ? "fin" : ""} cart-top"><div><small>已下訂（拆廠商列；共 ${rs.length} 項品項）</small><b>${cnt.ok} / ${ents.length} 列</b>${cnt.chg ? `<span class="c o">${cnt.chg} 列數量有改</span>` : ""}</div>
     ${done ? `<button class="btn sm" id="cAllNo">全部取消</button>` : `<button class="btn sm okb" id="cAllOk">全部已下訂</button>`}</div>`;
   $("#cSeg").innerHTML = `<button data-cv="vend" class="${mode === "vend" ? "on" : ""}">依廠商</button><button data-cv="cat" class="${mode === "cat" ? "on" : ""}">依分類</button>`;
   $("#cChips").innerHTML = `${chip("no", "未訂", cnt.no, "o")}${chip("ok", "已訂", cnt.ok, "g")}${chip("nov", "沒廠商", cnt.nov, "o")}${chip("nop", "沒價格", cnt.nop, "o")}${chip("chg", "數量有改", cnt.chg, "b")}${f ? `<button class="cc clr" data-cf="">看全部</button>` : ""}`;
+  { const vends = bvFull.filter(([v]) => v).map(([v, list]) => ({ v, pend: list.filter(x => x.a.st !== "ok").length }));
+    const left = vends.filter(x => x.pend).length;
+    $("#cVBar").innerHTML = mode === "vend" && vends.length ? `<span class="cvp">${left ? `還剩 ${left} 家未訂` : "✓ 全部訂完"}</span>` + vends.map(x => `<button data-vjump="${esc(x.v)}" class="${x.pend ? "pend" : "done"}">${x.pend ? "" : "✓ "}${esc(x.v)}</button>`).join("") : ""; }
   $("#cBody").innerHTML = `<p class="muted" style="margin:2px 2px 8px">點品名或「⋯」展開：加減數量、刪除、改廠商、重量、分給另一家。打勾後會收到「已訂」，點一下可以再打開。價格不知道可以先空著，之後在「到貨」頁補。</p>
   ${groups || `<div class="empty">${S.cq ? `找不到「${esc(S.cq)}」` : "沒有符合的品項"}</div>`}`;
   if (keep) { const t = document.getElementById(keep.id); if (t) { t.value = keep.v; S.refocus = true; t.focus({ preventScroll: true }); S.refocus = false; try { t.setSelectionRange(keep.a, keep.b) } catch {} } }
+  if (S.cartJump) { const el2 = document.querySelector(`[data-vg="${CSS.escape(S.cartJump)}"]`); S.cartJump = null;
+    if (el2) { const off = ($("#top")?.offsetHeight || 0) + (document.querySelector(".cbar")?.offsetHeight || 0) + 8; window.scrollTo(0, Math.max(0, el2.getBoundingClientRect().top + window.scrollY - off)); return } }
   if (Math.abs(window.scrollY - sy) > 2) window.scrollTo(0, sy);   /* 重畫後回到原本的位置 */
 }
 $("#vCart").addEventListener("click", async e => {
@@ -2652,6 +2755,14 @@ $("#vCart").addEventListener("click", async e => {
   if (vu) { const g = byVendorCart().find(x => x[0] === vu.dataset.vundo); if (!g) return; if (!confirm(`取消「${vu.dataset.vundo}」的全部下訂打勾？（${g[1].length} 列）`)) return; const snap = ckSnapshot(), date = S.date, sup = S.sup; setCkAllocs(g[1].map(x => ({ r: x.r, ai: x.ai })), false); return toastUndo(`已取消「${vu.dataset.vundo}」的下訂打勾`, () => ckRestore(snap, date, sup)) }
   const un = t.closest("[data-undo]");
   if (un) { const gk = un.dataset.undo; const list = cartEntries(cartItems()).filter(en => en.a.st === "ok" && (gk.startsWith("v:") ? (en.a.v || "") === gk.slice(2) : en.r.cat === gk.slice(2))); if (!list.length) return; if (!confirm(`取消這 ${list.length} 列的下訂打勾？`)) return; const snap = ckSnapshot(), date = S.date, sup = S.sup; setCkAllocs(list.map(en => ({ r: en.r, ai: en.ai })), false); return toastUndo(`已取消 ${list.length} 列的下訂打勾`, () => ckRestore(snap, date, sup)) }
+  const vj = t.closest("[data-vjump]"); if (vj) { S.cartHl = vj.dataset.vjump; S.cartJump = vj.dataset.vjump; renderCart(); return }
+  const vs2 = t.closest("[data-vsent]");
+  if (vs2) { if (needMe()) return; const all = byVendorCart().filter(([v]) => v), g = all.find(x => x[0] === vs2.dataset.vsent); if (!g) return;
+    const next = all.find(([v, list]) => v !== vs2.dataset.vsent && list.some(x => x.a.st !== "ok"));
+    const snap = ckSnapshot(), date = S.date, sup = S.sup;
+    setCkAllocs(g[1].map(x => ({ r: x.r, ai: x.ai })), true);
+    S.cartHl = next ? next[0] : null; S.cartJump = next ? next[0] : null;
+    return toastUndo(next ? `「${vs2.dataset.vsent}」已全訂，下一家：${next[0]}` : `「${vs2.dataset.vsent}」已全訂，全部訂完 ✓`, () => ckRestore(snap, date, sup)) }
   const vk = t.closest("[data-vok]"); if (vk) { if (needMe()) return; const g = byVendorCart().find(x => x[0] === vk.dataset.vok); if (!g) return; const pend = g[1].filter(x => x.a.st !== "ok").length; if (!confirm(`「${vk.dataset.vok}」全部標記已下訂？（還有 ${pend} 列沒打勾，會一次打完）`)) return; const snap = ckSnapshot(), date = S.date, sup = S.sup; setCkAllocs(g[1].map(x => ({ r: x.r, ai: x.ai })), true); return toastUndo(`「${vk.dataset.vok}」已全部標記已下訂`, () => ckRestore(snap, date, sup)) }
   if (t.closest("#cAllOk")) { if (needMe()) return; const ents = cartEntries(rs()), pend = ents.filter(e => e.a.st !== "ok").length; if (!confirm(`全部標記已下訂？（共 ${ents.length} 列，還有 ${pend} 列沒打勾）`)) return; const snap = ckSnapshot(), date = S.date, sup = S.sup; setCk(rs(), true); return toastUndo("全部標記已下訂", () => ckRestore(snap, date, sup)) }
   if (t.closest("#cAllNo")) { const ents = cartEntries(rs()); if (!confirm(`取消全部的下訂確認？（${ents.filter(e => e.a.st === "ok").length} 列已訂會取消）`)) return; const snap = ckSnapshot(), date = S.date, sup = S.sup; setCk(rs(), false); return toastUndo("已取消全部下訂確認", () => ckRestore(snap, date, sup)) }
