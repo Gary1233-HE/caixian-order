@@ -752,6 +752,96 @@ details.pay-fold[open]>summary::after{content:"▴"}
 .toast{display:flex;align-items:center;gap:10px;white-space:normal;text-align:left;line-height:1.4}
 .toast.has-undo{pointer-events:auto}
 .toast button{flex:none;min-height:40px;padding:8px 14px;border-radius:999px;background:var(--citrus);color:var(--ink);font-weight:900}
+
+/* ===== 2026-12-16 下訂大卡＋全手機響應式 ===== */
+html,body{overflow-x:hidden}
+.top-row{min-width:0}.brand{flex:none}.sup{min-width:0}.sup select{width:100%}
+.date-in{flex:none}.who{flex:none}
+@media (max-width:560px){
+  .top{padding:calc(var(--safe-t) + 8px) 12px 8px}
+  .top-row{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"sync brand who" "sup sup date";row-gap:7px}
+  .sync{grid-area:sync;align-self:center}.sync-t{display:none}
+  .brand{grid-area:brand;font-size:clamp(17px,5vw,19px)}
+  .who{grid-area:who}
+  .sup{grid-area:sup}.date-in{grid-area:date;width:132px}
+  .inv-line{flex-wrap:wrap}.inv-line .src{flex:1 1 180px}
+}
+@media (max-height:700px){.flow{display:none}}
+body.bc-big .flow,body.bc-big .inv-line{display:none}
+body.bc-big .top{padding-bottom:6px}
+/* 清單模式放大 */
+.vg-t{min-width:0}.vg-t b{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.vg-h{flex-wrap:wrap}.vg-b{flex-wrap:wrap}
+.vg-b .btn{min-height:48px;font-size:15px;padding:10px 14px}
+.cc{min-height:40px;font-size:14px;padding:8px 13px}
+.r2l{padding:10px;gap:8px}.r2 .cbx{width:44px;height:44px;flex:none}
+.r2n b{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r2n{min-width:0}.q2{font-size:18px;white-space:nowrap}
+.r2m{width:44px;height:44px;flex:none}
+.vtag{min-height:44px;font-size:14px;padding:8px 11px}
+.gdone button:first-child{min-height:48px;font-size:14px}.gdone .gu{min-height:48px}
+.r2b{display:flex;align-items:center;gap:8px;padding:0 10px 10px 62px}
+.cvchg{min-height:46px;padding:9px 16px;border:2px solid #C9D8F4;border-radius:11px;background:#E8EFFC;color:#2F6FD6;font-weight:900;font-size:15px}
+.cvchg.none{border-color:#F2C58E;background:#FFF3E0;color:#9A5200}
+.r2b .r2p{margin-left:auto}.r2b .r2p input{width:92px;min-height:48px}
+/* 大卡模式 */
+#vCart.bc-on{padding-bottom:calc(232px + var(--safe-b))}
+.bc-bar{position:sticky;top:var(--tabs-top,96px);z-index:16;background:var(--bg);padding:8px 0 6px}
+.bc-prog{display:flex;align-items:center;gap:8px}
+.bc-prog .bp-t{flex:1;min-width:0;font-weight:900;font-size:clamp(15px,4.4vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-seg{display:flex;flex:none;background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:2px}
+.bc-seg button{min-height:48px;padding:8px 14px;border-radius:9px;font-weight:900;font-size:15px;color:var(--muted)}
+.bc-seg button.on{background:var(--ink);color:#fff}
+.bc-track{height:8px;border-radius:99px;background:#fff;border:1px solid var(--line);margin-top:7px;overflow:hidden}
+.bc-track i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .2s}
+.bc-meta{font-size:13px;color:var(--muted);font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;margin:8px 0;overflow:hidden}
+.bc-card.none{border-color:#F2C58E}
+.bc-h{padding:14px 14px 10px;background:var(--bg)}
+.bc-card.none .bc-h{background:#FFF3E0}
+.bc-name{font-size:clamp(26px,8vw,32px);font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-sub{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:15px;font-weight:700;color:var(--muted)}
+.bc-sub .sum{font-family:var(--mono);color:var(--ink)}
+.bc-sub .np{color:var(--low)}
+.bc-copy{margin-top:7px;font-size:14px;font-weight:800;color:var(--muted)}
+.bc-copy.ok{color:var(--ok)}.bc-copy.chg{color:var(--warn)}
+.bc-card .r2l{padding:12px 10px 4px;min-height:64px}
+.bc-card .r2 .cbx{width:48px;height:48px}
+.bc-card .r2n b{font-size:20px}
+.bc-card .q2{font-size:22px}
+.bc-card .r2b{padding-left:66px}
+.bc-card .cvchg{min-height:48px;font-size:16px}
+.bc-done{text-align:center;padding:44px 16px;background:var(--paper);border:1.5px solid #BFE3CB;border-radius:16px;margin:10px 0}
+.bc-done .big{font-size:clamp(28px,8vw,36px);font-weight:900;color:var(--ok)}
+.bc-done p{font-size:17px;font-weight:700;color:var(--muted);line-height:1.7}
+.bc-act{position:fixed;left:0;right:0;bottom:calc(58px + var(--safe-b));z-index:25;background:rgba(230,233,238,.97);border-top:1px solid var(--line);padding:8px 12px 10px}
+.bc-act-in{max-width:736px;margin:0 auto;display:flex;flex-direction:column;gap:7px}
+.bc-row1{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.bc-line{min-height:60px;border-radius:13px;background:#06C755;color:#fff;font-size:20px;font-weight:900}
+.bc-copyb{min-height:60px;border-radius:13px;background:#fff;border:2px solid var(--line);font-size:18px;font-weight:900}
+.bc-sent{min-height:64px;border-radius:13px;background:var(--ok);color:#fff;font-size:20px;font-weight:900;width:100%}
+.bc-sent:disabled{background:#9DB8A8}
+.bc-row3{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+.bc-row3 button{min-height:48px;border-radius:10px;background:#fff;border:1px solid var(--line);font-weight:800;font-size:14px;padding:6px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-row3 button.warn{color:var(--warn)}
+@media (max-height:500px){
+  .bc-act{bottom:calc(50px + var(--safe-b));padding:6px 10px}
+  .bc-line,.bc-copyb{min-height:52px}.bc-sent{min-height:54px}
+  .bc-row3 button{min-height:44px}
+  #vCart.bc-on{padding-bottom:calc(196px + var(--safe-b))}
+  nav.bn button{min-height:50px;padding:6px 0 5px}
+}
+@media (min-width:700px){.bc-bar{max-width:736px;margin:0 auto}}
+/* 改廠商 sheet 大列 */
+#vdSheet .vd-q{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;font-size:17px;background:#fff;margin-bottom:8px}
+#vdSheet .be-chips{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px;flex-wrap:nowrap}
+#vdSheet .be-chips button{display:flex;align-items:center;gap:8px;width:100%;min-height:56px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:18px;font-weight:800;text-align:left}
+#vdSheet .be-chips button .vn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vdSheet .be-chips button .vc{flex:none;font-size:13px;color:var(--muted);font-weight:700}
+#vdSheet .be-chips button.cur{background:var(--ink);color:#fff;border-color:var(--ink)}
+#vdSheet .be-chips button.cur .vc{color:rgba(255,255,255,.75)}
+#vdSheet .vd-split{width:100%;min-height:52px;margin-top:8px;border-radius:12px;background:#E8EFFC;color:#2F6FD6;border:1.5px solid #C9D8F4;font-weight:900;font-size:16px}
+
 @media (min-width:700px){
   .obar,.hist-bar{max-width:760px;margin-left:auto;margin-right:auto}
   .top-row,.inv-line,.flow{max-width:736px;margin-left:auto;margin-right:auto}
@@ -880,8 +970,9 @@ details.pay-fold[open]>summary::after{content:"▴"}
 </section>
 <section class="sheet" id="vdSheet" aria-label="改廠商">
   <div class="sh-head"><div><b id="vdTitle">改廠商</b><span id="vdSub"></span></div><button class="sh-x" id="vdClose" aria-label="關閉">×</button></div>
-  <div class="bulk-v"><div class="be-chips" id="vdChips"></div><input class="in" id="vdIn" placeholder="其他廠商（打字）" autocomplete="off" data-lpignore="true" style="margin-top:10px"></div>
-  <button class="btn okb" id="vdOk" style="margin-top:8px">改成這家</button>
+  <div class="bulk-v"><input class="vd-q" id="vdQ" type="search" placeholder="搜尋廠商" autocomplete="off"><div class="be-chips" id="vdChips"></div><input class="in" id="vdIn" placeholder="其他廠商（打字）" autocomplete="off" data-lpignore="true" style="margin-top:10px;min-height:52px;font-size:17px"></div>
+  <button class="vd-split" id="vdSplit">分給多家廠商…</button>
+  <button class="btn okb" id="vdOk" style="margin-top:8px;min-height:56px;font-size:17px">改成這家</button>
 </section>
 <section class="sheet" id="noteSheet" aria-label="叫貨備註">
   <div class="sh-head"><div><b>叫貨備註</b><span id="noteSub"></span></div><button class="sh-x" id="noteClose" aria-label="關閉">×</button></div>
@@ -2005,6 +2096,7 @@ function render() {
   if (!S.ocfg || !sup()) return;
   scheduleAuto();
   if (!S.cat || !catsOf().includes(S.cat)) S.cat = catsOf()[0];
+  document.body.classList.toggle("bc-big", S.view === "Cart" && bcMode() === "big");
   renderTop();
   if (S.view === "Ord") renderOrd();
   if (S.view === "Sum") renderSum();
@@ -2040,7 +2132,7 @@ $("#flow").onclick = e => { const b = e.target.closest("[data-v]"); if (b) { if 
 document.querySelector(".inv-line .dq").onclick = e => { const b = e.target.closest("[data-dq]"); if (!b) return; const d = addDays(today(), +b.dataset.dq); S.date = d; $("#date").value = d; openOrder(); render() };
 /* ===== 歷史日期唯讀：過去的日期預設鎖定編輯，明確解鎖才能改；回到今天自動解除 ===== */
 const histLocked = () => S.date < today() && S.histUnlock !== S.date + "|" + S.sup;
-const HIST_BLOCK = "#seqBtn,[data-vsent],#list [data-id],[data-fillall],[data-fillcat],#fillAll,#newItemBtn,#noteBtn,[data-newitem],[data-impc],[data-cka],[data-vok],[data-vundo],[data-undo],#cAllOk,#cAllNo,[data-qd],[data-qn],[data-qdel],[data-split],[data-addok],[data-arm],#bulkOpen,[data-rvok],[data-rvcf],[data-rq],[data-rqn],[data-rvnd],[data-rvx],[data-ndv],#rvAll,#rvNone,#fillLast,#pushPrice,[data-tool=push],[data-go]";
+const HIST_BLOCK = "#seqBtn,[data-vsent],#list [data-id],[data-fillall],[data-fillcat],#fillAll,#newItemBtn,#noteBtn,[data-newitem],[data-impc],[data-cka],[data-vok],[data-vundo],[data-undo],#cAllOk,#cAllNo,[data-qd],[data-qn],[data-qdel],[data-split],[data-addok],[data-arm],#bulkOpen,[data-rvok],[data-rvcf],[data-rq],[data-rqn],[data-rvnd],[data-rvx],[data-ndv],#rvAll,#rvNone,#fillLast,#pushPrice,[data-tool=push],[data-go],[data-cvd],[data-vline],[data-vcopy],[data-bcmode],[data-bcnav]";
 function renderHistBar() {
   const bar = $("#histBar"); if (!bar) return;
   const past = S.date < today(), locked = histLocked();
@@ -2617,7 +2709,7 @@ function entryPass(en) {
   if (f === "chg") return a.st === "chg";
   return true;
 }
-function crowHtml(en, mode) {
+function crowHtml(en, mode, big) {
   const { r, a, ai } = en, multi = r.allocs.length > 1, id = `${r.key}#${ai}`, open = !!(S.cOpen && S.cOpen[id]);
   const qtyT = partText(r.it, r.lab ? "" : r.spec, a.q), L = lines()[r.id], inh = (L.pi || {})[pk(a.k)];
   /* 廠商按鈕：點一下直接跳出廠商清單，點哪家就換哪家（數量、價格一起搬） */
@@ -2626,10 +2718,10 @@ function crowHtml(en, mode) {
   return `<div class="r2 ${a.st}${open ? " open" : ""}">
     <div class="r2l">
       <button class="cbx" data-cka="${esc(id)}" aria-label="已下訂">${a.st === "ok" ? "✓" : a.st === "chg" ? "!" : ""}</button>
-      <div class="r2n" data-tog="${esc(id)}"><b>${esc(r.n)}</b>${r.lab ? `<span class="spec">${esc(r.lab)}</span>` : ""}<span class="q2">${esc(qtyT)}</span>${tag}</div>
-      <span class="r2p"><input class="apin${inh ? " inh" : ""}" id="pr_${esc(r.key)}_${ai}" data-ri="${esc(r.key)}" data-ai="${ai}" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="${a.p == null ? "" : fmt(a.p)}" placeholder="${a.lp != null ? fmt(a.lp) : "單價"}" aria-label="${esc(r.n)} 單價"></span>
+      <div class="r2n" data-tog="${esc(id)}"><b>${esc(r.n)}</b>${r.lab ? `<span class="spec">${esc(r.lab)}</span>` : ""}<span class="q2">${esc(qtyT)}</span>${big ? "" : tag}</div>
       <button class="r2m" data-tog="${esc(id)}" aria-label="展開">${open ? "▴" : "⋯"}</button>
     </div>
+    <div class="r2b"><button class="cvchg${a.v ? "" : " none"}" data-cvd="${r.id}" data-ro="${esc(a.k)}">${a.v ? "改廠商 ›" : "指定廠商 ›"}</button>${big && !open ? "" : `<span class="r2p"><input class="apin${inh ? " inh" : ""}" id="pr_${esc(r.key)}_${ai}" data-ri="${esc(r.key)}" data-ai="${ai}" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="${a.p == null ? "" : fmt(a.p)}" placeholder="${a.lp != null ? fmt(a.lp) : "單價"}" aria-label="${esc(r.n)} 單價"></span>`}</div>
     ${a.st === "chg" ? `<div class="r2w">原本訂「${esc(a.ck.q)}」，數量有改，要再確認</div>` : ""}${warn ? `<div class="r2w">${warn}</div>` : ""}
     ${open ? `<div class="r2d">
       <div class="r2q"><span>數量</span><button class="qb" data-qd="-1" data-qid="${esc(id)}" aria-label="減一">−</button><button class="qv" data-qn="${esc(id)}">${fmt(a.q)}<small>${esc(r.u || "")}</small></button><button class="qb" data-qd="1" data-qid="${esc(id)}" aria-label="加一">＋</button><button class="qdel" data-qdel="${esc(id)}">刪除</button></div>
@@ -2642,11 +2734,68 @@ function crowHtml(en, mode) {
     </div>` : ""}
   </div>`;
 }
+const bcMode = () => { try { return localStorage.getItem("cx_cart_mode") === "list" ? "list" : "big" } catch { return "big" } };
+function bcOrder(bv) {
+  const meta = v => { const all = (bv.find(g => g[0] === v) || [v, []])[1]; return all.filter(x => x.a.st !== "ok").length };
+  return bv.map(([v]) => v).sort((x, y) => (!x ? -1 : !y ? 1 : (meta(x) === 0) - (meta(y) === 0)));
+}
+
+function renderCartBig(el, rs) {
+  S.cOpen ||= {}; S.cDone ||= {};
+  const ents = cartEntries(rs), bv = byVendorCart(), vc = (S.ord && S.ord.vcopy) || {};
+  const order = bcOrder(bv), vends = order.filter(Boolean);
+  const pendOf = v => (bv.find(g => g[0] === v) || [v, []])[1].filter(x => x.a.st !== "ok").length;
+  const left = vends.filter(v => pendOf(v)).length + (order.includes("") ? 1 : 0);
+  const allDone = ents.every(e => e.a.st === "ok") && !order.includes("");
+  if (!order.includes(S.bcV)) S.bcV = order.find(v => !v || pendOf(v)) ?? order[0];
+  const v = S.bcV, idx = order.indexOf(v);
+  const list = (bv.find(g => g[0] === v) || [v, []])[1];
+  const pend = list.filter(x => x.a.st !== "ok").length, n = list.length, okn = n - pend;
+  const sum = list.reduce((t, x) => t + (x.a.p != null ? x.a.p * x.a.q : 0), 0), np = list.filter(x => x.a.p == null).length;
+  const c = vc[v], txt = v ? vendorText(v, list) : "", cs = v ? (!c ? "no" : c.q === txt ? "ok" : "chg") : "";
+  const doneN = vends.filter(x => !pendOf(x)).length;
+  const bar = `<div class="bc-bar"><div class="bc-prog"><span class="bp-t">下訂 ${Math.min(doneN + (left ? 1 : 0), vends.length)}/${vends.length} 家・還剩 ${left} 家</span>
+    <div class="bc-seg"><button data-bcmode="big" class="on">大卡</button><button data-bcmode="list">清單</button></div></div>
+    <div class="bc-track"><i style="width:${ents.length ? Math.round(ents.filter(e => e.a.st === "ok").length / ents.length * 100) : 0}%"></i></div>
+    <div class="bc-meta">${esc(sup().name)}・${dateLabel(S.date)}・${esc(S.me || "未選人員")}・已訂 ${ents.filter(e => e.a.st === "ok").length}/${ents.length} 列${noteVal().trim() ? "・有備註" : ""}</div></div>`;
+  const rowsOf = () => {
+    const p = list.filter(e => e.a.st !== "ok"), dn = list.filter(e => e.a.st === "ok");
+    const open = S.cDone["v:" + v] !== undefined ? S.cDone["v:" + v] : p.length === 0;
+    return p.map(e => crowHtml(e, "vend", true)).join("") +
+      (dn.length ? `<div class="gdone"><button data-gdone="v:${esc(v)}" data-open="${open ? 1 : 0}">✓ 已訂 ${dn.length} 項 ${open ? "▴" : "▾"}</button><button class="gu" data-undo="v:${esc(v)}">取消這 ${dn.length} 項</button></div>${open ? dn.map(e => crowHtml(e, "vend", true)).join("") : ""}` : "");
+  };
+  const note = noteVal().trim() ? `<button class="cnote" id="cNote"><b>📝 備註</b>${esc(noteVal())}<small>點一下編輯，會附在複製給廠商的文字最後</small></button>` : "";
+  const totalSum = ents.reduce((t, x) => t + (x.a.p != null ? x.a.p * x.a.q : 0), 0);
+  const main = allDone
+    ? `<div class="bc-done"><div class="big">✓ 全部訂完</div><p>共 ${ents.length} 列・${money(totalSum)}${ents.some(e => e.a.p == null) ? "（有未定價）" : ""}</p>
+       <button class="btn" data-bcmode="list" style="min-height:56px;font-size:17px">回清單檢查</button>
+       <button class="btn warn" id="cAllNo" style="min-height:52px;margin-top:8px">全部取消</button></div>`
+    : `<div class="bc-card${v ? "" : " none"}" data-vg="${esc(v)}">
+        <div class="bc-h"><div class="bc-name">${v ? esc(v) : "未指定廠商"}</div>
+        <div class="bc-sub"><span>${n} 項・已訂 ${okn}</span>${v ? `<span class="sum">${money(sum)}</span>${np ? `<span class="np">＋${np} 筆未定價</span>` : ""}` : `<span class="np">先指定廠商才能傳 LINE</span>`}</div>
+        ${v ? `<div class="bc-copy ${cs}">${cs === "ok" ? `✓ 已複製 ${esc(c.by || "")} ${hm(c.t)}` : cs === "chg" ? "⚠ 複製後有改，要再複製" : "還沒複製給這家"}</div>` : ""}</div>
+        ${rowsOf()}</div>`;
+  const act = allDone ? "" : `<div class="bc-act"><div class="bc-act-in">
+    ${v ? `<div class="bc-row1"><button class="bc-line" data-vline="${esc(v)}">LINE 傳送</button><button class="bc-copyb" data-vcopy="${esc(v)}">${cs === "ok" ? "再複製" : "複製"}</button></div>
+    ${pend ? `<button class="bc-sent" data-vsent="${esc(v)}">已傳，全訂，下一家 ›</button>` : `<button class="bc-sent" data-bcnav="1">這家訂完了，下一家 ›</button>`}`
+      : `<button class="bc-sent" id="bulkOpen">一次指定廠商</button>`}
+    <div class="bc-row3">
+      <button data-bcnav="-1" ${idx <= 0 ? "disabled" : ""}>‹ 上一家</button>
+      <button data-bcnav="1" ${idx >= order.length - 1 ? "disabled" : ""}>下一家 ›</button>
+      ${v && pend ? `<button data-vok="${esc(v)}">全訂</button>` : v ? `<button class="warn" data-vundo="${esc(v)}">取消全訂</button>` : `<button id="cNote2">📝 備註</button>`}
+      ${ents.some(e => e.a.st !== "ok") ? `<button id="cAllOk">全部已下訂</button>` : `<button class="warn" id="cAllNo">全部取消</button>`}
+    </div></div></div>`;
+  el.innerHTML = bar + note + main + act;
+}
 function renderCart() {
   const el = $("#vCart"), sy = window.scrollY;
+  const big = bcMode() === "big";
+  document.body.classList.toggle("bc-big", big && S.view === "Cart");
+  el.classList.toggle("bc-on", big);
   const ae = document.activeElement, keep = ae && ae.id && el.contains(ae) && ae.tagName === "INPUT" && ae.id !== "cq" ? { id: ae.id, v: ae.value, a: ae.selectionStart, b: ae.selectionEnd } : null;
   const rs = cartItems();
   if (!rs.length) { el.innerHTML = `<div class="empty">還沒有叫貨品項。到「叫貨」輸入數量後，這裡會變成下訂清單。</div>`; return }
+  if (big) return renderCartBig(el, rs);
   S.cOpen ||= {}; S.cDone ||= {};
   const mode = S.cv === "cat" ? "cat" : "vend", ents = cartEntries(rs);
   const ok = rs.filter(r => r.st === "ok").length, chgN = rs.filter(r => r.st === "chg").length, done = ok === rs.length;
@@ -2687,7 +2836,7 @@ function renderCart() {
   if (!$("#cq") || !el.contains($("#cq"))) el.innerHTML = `<div id="cTop"></div><div class="cbar"><div class="cbar-r"><input type="search" id="cq" placeholder="搜尋品項或廠商" value="${esc(S.cq || "")}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><div class="seg cv" id="cSeg"></div></div><div class="cchips" id="cChips"></div><div class="cvbar" id="cVBar"></div></div><div id="cBody"></div>`;
   $("#cTop").innerHTML = `${noteVal().trim() ? `<button class="cnote" id="cNote"><b>📝 備註</b>${esc(noteVal())}<small>點一下編輯，會附在複製給廠商的文字最後</small></button>` : ""}<div class="panel ${done ? "fin" : ""} cart-top"><div><small>已下訂（拆廠商列；共 ${rs.length} 項品項）</small><b>${cnt.ok} / ${ents.length} 列</b>${cnt.chg ? `<span class="c o">${cnt.chg} 列數量有改</span>` : ""}</div>
     ${done ? `<button class="btn sm" id="cAllNo">全部取消</button>` : `<button class="btn sm okb" id="cAllOk">全部已下訂</button>`}</div>`;
-  $("#cSeg").innerHTML = `<button data-cv="vend" class="${mode === "vend" ? "on" : ""}">依廠商</button><button data-cv="cat" class="${mode === "cat" ? "on" : ""}">依分類</button>`;
+  $("#cSeg").innerHTML = `<button data-cv="vend" class="${mode === "vend" ? "on" : ""}">依廠商</button><button data-cv="cat" class="${mode === "cat" ? "on" : ""}">依分類</button><button data-bcmode="big">大卡</button>`;
   $("#cChips").innerHTML = `${chip("no", "未訂", cnt.no, "o")}${chip("ok", "已訂", cnt.ok, "g")}${chip("nov", "沒廠商", cnt.nov, "o")}${chip("nop", "沒價格", cnt.nop, "o")}${chip("chg", "數量有改", cnt.chg, "b")}${f ? `<button class="cc clr" data-cf="">看全部</button>` : ""}`;
   { const vends = bvFull.filter(([v]) => v).map(([v, list]) => ({ v, pend: list.filter(x => x.a.st !== "ok").length }));
     const left = vends.filter(x => x.pend).length;
@@ -2701,6 +2850,9 @@ function renderCart() {
 }
 $("#vCart").addEventListener("click", async e => {
   const t = e.target, rs = () => cartItems(), byKey = k => cartItems().find(x => x.key === k);
+  const bcm = t.closest("[data-bcmode]"); if (bcm) { try { localStorage.setItem("cx_cart_mode", bcm.dataset.bcmode) } catch {} renderCart(); window.scrollTo(0, 0); return }
+  const bcn = t.closest("[data-bcnav]"); if (bcn) { const order = bcOrder(byVendorCart()), i = order.indexOf(S.bcV), j = Math.min(order.length - 1, Math.max(0, i + +bcn.dataset.bcnav)); S.bcV = order[j]; renderCart(); window.scrollTo(0, 0); return }
+  if (t.closest("#cNote2")) { openNote(); return }
   const cvd = t.closest("[data-cvd]"); if (cvd) { openVendFix(cvd.dataset.cvd, cvd.dataset.ro); return }
   const go = t.closest("[data-go]"); if (go) return goItem(go.dataset.go);
   const cka = t.closest("[data-cka]");
@@ -2761,7 +2913,7 @@ $("#vCart").addEventListener("click", async e => {
     const next = all.find(([v, list]) => v !== vs2.dataset.vsent && list.some(x => x.a.st !== "ok"));
     const snap = ckSnapshot(), date = S.date, sup = S.sup;
     setCkAllocs(g[1].map(x => ({ r: x.r, ai: x.ai })), true);
-    S.cartHl = next ? next[0] : null; S.cartJump = next ? next[0] : null;
+    S.cartHl = next ? next[0] : null; S.cartJump = next ? next[0] : null; if (next) S.bcV = next[0];
     return toastUndo(next ? `「${vs2.dataset.vsent}」已全訂，下一家：${next[0]}` : `「${vs2.dataset.vsent}」已全訂，全部訂完 ✓`, () => ckRestore(snap, date, sup)) }
   const vk = t.closest("[data-vok]"); if (vk) { if (needMe()) return; const g = byVendorCart().find(x => x[0] === vk.dataset.vok); if (!g) return; const pend = g[1].filter(x => x.a.st !== "ok").length; if (!confirm(`「${vk.dataset.vok}」全部標記已下訂？（還有 ${pend} 列沒打勾，會一次打完）`)) return; const snap = ckSnapshot(), date = S.date, sup = S.sup; setCkAllocs(g[1].map(x => ({ r: x.r, ai: x.ai })), true); return toastUndo(`「${vk.dataset.vok}」已全部標記已下訂`, () => ckRestore(snap, date, sup)) }
   if (t.closest("#cAllOk")) { if (needMe()) return; const ents = cartEntries(rs()), pend = ents.filter(e => e.a.st !== "ok").length; if (!confirm(`全部標記已下訂？（共 ${ents.length} 列，還有 ${pend} 列沒打勾）`)) return; const snap = ckSnapshot(), date = S.date, sup = S.sup; setCk(rs(), true); return toastUndo("全部標記已下訂", () => ckRestore(snap, date, sup)) }
@@ -3003,17 +3155,27 @@ const VD = { id: "", o: "" };
 function openVendFix(id, o) {
   const it = oById(id), e = lines()[id]; if (!it || !e) return;
   const sk = splitKey(it, o), cur = sk.vend || (e.vd && e.vd[pk(o)]) || "";
-  Object.assign(VD, { id, o, cur });
-  $("#vdTitle").textContent = `${it.n}${sk.spec && !isUnitOpt(sk.spec) ? " " + sk.spec : ""}　改廠商`; $("#vdSub").textContent = cur ? `目前：${cur}` : "還沒指定廠商";
-  $("#vdIn").value = "";
-  const today = []; Object.entries(lines()).forEach(([iid, l]) => { const ii = oById(iid); if (ii && l && l.vs) Object.keys(l.vs).forEach(k => { const v = splitKey(ii, k).vend; if (v) today.push(v) }) });
-  $("#vdChips").innerHTML = vendOrder(it, today, sk.spec).map(v => `<button data-vdv="${esc(v)}" class="${v === cur ? "cur" : ""}">${v === cur ? "✓ " : ""}${esc(v)}</button>`).join("");
+  Object.assign(VD, { id, o, cur, spec: sk.spec });
+  $("#vdTitle").textContent = `${it.n}${sk.spec && !isUnitOpt(sk.spec) ? " " + sk.spec : ""}　${cur ? "改廠商" : "指定廠商"}`; $("#vdSub").textContent = cur ? `目前：${cur}，點一家就搬過去` : "還沒指定廠商，點一家指定";
+  $("#vdIn").value = ""; $("#vdQ").value = "";
+  renderVdChips("");
   $("#vdSheet").classList.add("show"); $("#scrim").classList.add("show");
 }
+function renderVdChips(q) {
+  const it = oById(VD.id); if (!it) return;
+  const today = []; Object.entries(lines()).forEach(([iid, l]) => { const ii = oById(iid); if (ii && l && l.vs) Object.keys(l.vs).forEach(k => { const v = splitKey(ii, k).vend; if (v) today.push(v) }) });
+  const cnt = {}; byVendorCart().forEach(([v, list]) => cnt[v] = list.length);
+  const all = ["", ...vendOrder(it, today, VD.spec)];
+  const shown = all.filter(v => !q || norm(v || "未指定").includes(norm(q)));
+  $("#vdChips").innerHTML = shown.map(v => `<button data-vdv="${esc(v)}" class="${v === VD.cur ? "cur" : ""}"><span class="vn">${v === VD.cur ? "✓ " : ""}${v ? esc(v) : "未指定"}</span><span class="vc">目前 ${cnt[v] || 0} 項</span></button>`).join("") || `<div class="empty">找不到「${esc(q)}」，可以在下面打字新增</div>`;
+}
+$("#vdQ").addEventListener("input", e => renderVdChips(e.target.value.trim()));
+$("#vdSplit").onclick = () => { const key = `${VD.id}|${pk(VD.spec)}`; closeVendFix(); openSplit(key) };
 function closeVendFix() { $("#vdSheet").classList.remove("show"); $("#scrim").classList.remove("show") }
 function changeVend(id, o, nv) {
-  const it = oById(id), e = lines()[id]; if (!it || !e || !nv) return;
+  const it = oById(id), e = lines()[id]; if (!it || !e) return;
   const sk = splitKey(it, o), nk = vkey(sk.spec, nv); if (nk === o) return closeVendFix();
+  const snapLine = JSON.parse(JSON.stringify(e)), date = S.date, sup = S.sup;
   const ne = JSON.parse(JSON.stringify(e)), op = pk(o), np = pk(nk);
   ne.vs[nk] = (ne.vs[nk] || 0) + (ne.vs[o] || 0); delete ne.vs[o];
   /* 只搬數量（叫貨數量、實收）；價格、重量不搬，新廠商會自動帶它自己上次的價格 */
@@ -3021,9 +3183,10 @@ function changeVend(id, o, nv) {
   ["p", "wt", "pi"].forEach(f => { if (!ne[f]) return; delete ne[f][op]; if (!Object.keys(ne[f]).length) delete ne[f] });
   if (ne.vd) { delete ne.vd[op]; if (!Object.keys(ne.vd).length) delete ne.vd }
   store.setLine(S.date, S.sup, id, ne);
-  if (!vendList().includes(nv)) { const cfg = JSON.parse(JSON.stringify(S.ocfg)), x = cfg.sups.find(q => q.id === S.sup); x.vendList = [...(x.vendList || []), nv]; store.saveOrdCfg(cfg).catch(err) }
-  store.setLastPrice(S.sup, `${id}|${pk(sk.spec)}`, { v: nv });
-  closeVendFix(); toast(`${it.n} 改成 ${nv}`);
+  if (nv && !vendList().includes(nv)) { const cfg = JSON.parse(JSON.stringify(S.ocfg)), x = cfg.sups.find(q => q.id === S.sup); x.vendList = [...(x.vendList || []), nv]; store.saveOrdCfg(cfg).catch(err) }
+  if (nv) store.setLastPrice(S.sup, `${id}|${pk(sk.spec)}`, { v: nv });
+  closeVendFix();
+  toastUndo(nv ? `${it.n} 已改到 ${nv}` : `${it.n} 已改為未指定`, () => store.setLine(date, sup, id, snapLine));
 }
 $("#vdChips").addEventListener("click", e => { const b = e.target.closest("[data-vdv]"); if (b) changeVend(VD.id, VD.o, b.dataset.vdv) });
 $("#vdOk").onclick = () => { const v = $("#vdIn").value.trim(); if (!v) return toast("點一家廠商，或打字輸入"); changeVend(VD.id, VD.o, v) };
