@@ -520,8 +520,9 @@ select.in{appearance:auto}
 #seqBtn{border-color:#2E7A4C!important;background:#2E7A4C!important;color:#fff!important;font-weight:900}
 .kp-seq{display:flex;align-items:center;gap:8px;background:#EAF6EE;border-bottom:2px solid #BFE3CB;padding:8px 12px;font-weight:900;font-size:15px}
 .kp-seq span{flex:1}.kp-seq button{min-height:44px;padding:8px 14px;border-radius:10px;background:#fff;border:1.5px solid #2E7A4C;color:#1E6B3B;font-weight:900}
-.kp-quick2{display:grid;grid-template-columns:1.4fr .7fr .7fr 1fr;gap:6px}
-.kp-quick2 button{min-height:48px;border:1px solid var(--line);border-radius:10px;padding:10px 2px;font-size:15px;font-weight:900;background:var(--paper)}
+.kp-quick2{display:grid;grid-template-columns:1fr;gap:6px}
+.kp-quick2:has(.hide){display:none}
+.kp-quick2 button{min-height:56px;border:1px solid var(--line);border-radius:10px;padding:12px 2px;font-size:17px;font-weight:900;background:var(--paper)}
 .kp-quick2 button:disabled{opacity:.4}.kp-quick2 .skip{color:var(--warn);border-color:#E8B4AE;background:#FFF5F4}
 .vg.hl{outline:3px solid #2E7A4C;outline-offset:2px}
 .vg-b{flex-wrap:wrap;justify-content:flex-end}
@@ -938,9 +939,6 @@ button:active{filter:brightness(.94)}
       <button id="kpClear">清除</button>
     </div>
     <div class="kp-quick2">
-      <button id="kpPrevSame">同上次</button>
-      <button id="kpMinus" aria-label="減一">－1</button>
-      <button id="kpPlus" aria-label="加一">＋1</button>
       <button class="skip hide" id="kpSkip">不用叫</button>
     </div>
     <div class="kp-grid">
@@ -2395,18 +2393,6 @@ function seqUndoPrev() {
 $("#seqBtn").onclick = startSeq;
 $("#kpSkip").onclick = () => { if (S.seq) seqSkipCurrent() };
 $("#kpSeqUndo").onclick = seqUndoPrev;
-$("#kpPrevSame").onclick = () => {
-  const k = S.kp, it = oById(k.id), pe = S.prev && S.prev.lines && S.prev.lines[k.id];
-  if (!pe || !hasQty(pe)) return toast("沒有上次叫貨紀錄");
-  const tot = {}; Object.entries(pe.vs).forEach(([key, q]) => { if (q > 0) { const b = specKeyOf(it, key); tot[b] = (tot[b] || 0) + q } });
-  let any = false;
-  k.ks.forEach(o => { if (tot[o] > 0) { k.bufs[o] = fmt(tot[o]); k.fresh[o] = true; k.touched[o] = true; any = true } });
-  if (!any) return toast("上次的規格和現在不同，請手動輸入");
-  if (S.seq) seqCommitAdvance(); else renderKp();
-};
-const kpStep1 = d => { const k = S.kp, o = k.o; const v = Math.max(0, Math.round(((kpNum(o) || 0) + d) * 100) / 100); k.bufs[o] = v ? fmt(v) : ""; k.fresh[o] = false; k.touched[o] = true; renderKp() };
-$("#kpPlus").onclick = () => kpStep1(1);
-$("#kpMinus").onclick = () => kpStep1(-1);
 /* ================= keypad ================= */
 function needMe() { if (!S.me) { openPeople(); return true } return false }
 function openKp(id) {
@@ -2474,9 +2460,7 @@ function renderKp() {
     if (cr && !cv.classList.contains("hide")) { $("#kpConvT").textContent = `${cr.inv.n}：點貨一次點「${iUnits(cr.inv)[0]}」，叫貨是「${unitLabel(it, cr.o)}」`; $("#kpConvO").textContent = unitLabel(it, cr.o); $("#kpConvI").textContent = iUnits(cr.inv)[0]; cv.dataset.inv = cr.inv.id; cv.dataset.it = it.id } }
   { const sq = S.seq, bar = $("#kpSeq"); bar.classList.toggle("hide", !sq);
     if (sq) $("#kpSeqT").textContent = `連續叫貨 ${Math.min(sq.idx + 1, sq.queue.length)}/${sq.queue.length}・剩 ${sq.queue.length - sq.idx} 項`;
-    $("#kpSkip").classList.toggle("hide", !sq);
-    const pe2 = S.prev && S.prev.lines && S.prev.lines[k.id], ps = $("#kpPrevSame");
-    ps.disabled = !(pe2 && hasQty(pe2)); ps.textContent = pe2 && hasQty(pe2) ? `同上次 ${lineText(it, pe2)}` : "同上次"; }
+    $("#kpSkip").classList.toggle("hide", !sq); }
   const sg = $("#kpSug"); sg.disabled = !a.needAny; sg.textContent = a.needAny ? `帶入建議 ${sugText(it, a.sug)}` : "沒有建議量";
 }
 function optimisticLine(id, e) {
