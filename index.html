@@ -770,7 +770,7 @@ html,body{overflow-x:hidden}
 body.bc-big .flow,body.bc-big .inv-line{display:none}
 body.bc-big .top{padding-bottom:6px}
 /* 清單模式放大 */
-.vg-t{min-width:0}.vg-t b{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.vg-t{min-width:0}.vg-t b{font-size:20px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
 .vg-h{flex-wrap:wrap}.vg-b{flex-wrap:wrap}
 .vg-b .btn{min-height:48px;font-size:15px;padding:10px 14px}
 .cc{min-height:40px;font-size:14px;padding:8px 13px}
@@ -799,7 +799,7 @@ body.bc-big .top{padding-bottom:6px}
 .bc-card.none{border-color:#F2C58E}
 .bc-h{padding:14px 14px 10px;background:var(--bg)}
 .bc-card.none .bc-h{background:#FFF3E0}
-.bc-name{font-size:clamp(26px,8vw,32px);font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-name{font-size:clamp(24px,7.2vw,32px);font-weight:900;line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word}
 .bc-sub{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:15px;font-weight:700;color:var(--muted)}
 .bc-sub .sum{font-family:var(--mono);color:var(--ink)}
 .bc-sub .np{color:var(--low)}
@@ -850,7 +850,7 @@ button:active{filter:brightness(.94)}
 #vdSheet .vd-q{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;font-size:17px;background:#fff;margin-bottom:8px}
 #vdSheet .be-chips{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px;flex-wrap:nowrap}
 #vdSheet .be-chips button{display:flex;align-items:center;gap:8px;width:100%;min-height:56px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:18px;font-weight:800;text-align:left}
-#vdSheet .be-chips button .vn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vdSheet .be-chips button .vn{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.25}
 #vdSheet .be-chips button .vc{flex:none;font-size:13px;color:var(--muted);font-weight:700}
 #vdSheet .be-chips button.cur{background:var(--ink);color:#fff;border-color:var(--ink)}
 #vdSheet .be-chips button.cur .vc{color:rgba(255,255,255,.75)}
@@ -861,6 +861,18 @@ button:active{filter:brightness(.94)}
   .top-row,.inv-line,.flow{max-width:736px;margin-left:auto;margin-right:auto}
   nav.bn{max-width:760px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
 }
+
+/* 改廠商搜尋：鍵盤上方看得到結果 */
+#vdSheet{max-height:calc(var(--vvh,100vh) - 12px);overflow:hidden;padding-top:12px}
+#vdSheet.vd-searching{height:calc(var(--vvh,100vh) - 12px)}
+#vdSheet .bulk-v{display:flex;flex-direction:column;overflow:hidden}
+#vdSheet .vd-search{position:sticky;top:0;z-index:3;flex:none;background:var(--paper);padding:2px 0 8px;margin-bottom:0}
+#vdSheet #vdChips{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:6px}
+#vdSheet #vdIn{flex:none}
+#vdSheet.vd-searching #vdSplit,#vdSheet.vd-searching #vdOk{display:none}
+#vdSheet.vd-searching:not(.vd-noresult) #vdIn{display:none}
+#vdSheet .vd-split,#vdSheet #vdOk{flex:none}
+@media (max-height:500px){#vdSheet .sh-head span{display:none}#vdSheet .vd-q{min-height:52px!important}}
 </style>
 </head>
 <body>
@@ -984,7 +996,7 @@ button:active{filter:brightness(.94)}
 </section>
 <section class="sheet" id="vdSheet" aria-label="改廠商">
   <div class="sh-head"><div><b id="vdTitle">改廠商</b><span id="vdSub"></span></div><button class="sh-x" id="vdClose" aria-label="關閉">×</button></div>
-  <div class="bulk-v"><div class="vd-search"><span class="vd-ico">🔍</span><input class="vd-q" id="vdQ" type="search" placeholder="搜尋廠商" autocomplete="off"><button class="vd-x hide" id="vdQX" aria-label="清除搜尋">×</button></div><div class="be-chips" id="vdChips"></div><input class="in" id="vdIn" placeholder="其他廠商（打字）" autocomplete="off" data-lpignore="true" style="margin-top:10px;min-height:52px;font-size:17px"></div>
+  <div class="bulk-v"><div class="vd-search"><span class="vd-ico">🔍</span><input class="vd-q" id="vdQ" type="search" placeholder="搜尋廠商" autocomplete="off" enterkeyhint="search"><button class="vd-x hide" id="vdQX" aria-label="清除搜尋">×</button></div><div class="be-chips" id="vdChips"></div><input class="in" id="vdIn" placeholder="其他廠商（打字）" autocomplete="off" data-lpignore="true" style="margin-top:10px;min-height:52px;font-size:17px"></div>
   <button class="vd-split" id="vdSplit">分給多家廠商…</button>
   <button class="btn okb" id="vdOk" style="margin-top:8px;min-height:56px;font-size:17px">改成這家</button>
 </section>
@@ -3194,6 +3206,7 @@ function openVendFix(id, o) {
   Object.assign(VD, { id, o, cur, spec: sk.spec });
   $("#vdTitle").textContent = `${it.n}${sk.spec && !isUnitOpt(sk.spec) ? " " + sk.spec : ""}　${cur ? "改廠商" : "指定廠商"}`; $("#vdSub").textContent = cur ? `目前：${cur}，點一家就搬過去` : "還沒指定廠商，點一家指定";
   $("#vdIn").value = ""; $("#vdQ").value = "";
+  $("#vdSheet").classList.remove("vd-searching", "vd-noresult");
   renderVdChips("");
   $("#vdSheet").classList.add("show"); $("#scrim").classList.add("show");
 }
@@ -3218,13 +3231,17 @@ function renderVdChips(q) {
     html = shown.length ? shown.map(row).join("") : `<div class="vd-empty">找不到「${esc(q)}」<br>可以在下面打字新增這家廠商</div>`;
   }
   $("#vdChips").innerHTML = html;
+  const sh = $("#vdSheet"); sh.classList.toggle("vd-searching", !!q);
+  sh.classList.toggle("vd-noresult", !!q && !["", ...ordered].some(match));
+  $("#vdChips").scrollTop = 0;
   const x = $("#vdQX"); if (x) x.classList.toggle("hide", !q);
 }
 let vdT = 0;
+$("#vdQ").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur() } });
 $("#vdQ").addEventListener("input", e => { const v = e.target.value.trim(); $("#vdQX").classList.toggle("hide", !v); clearTimeout(vdT); vdT = setTimeout(() => renderVdChips(v), 60) });
 $("#vdQX").onclick = () => { $("#vdQ").value = ""; renderVdChips(""); $("#vdQ").focus() };
 $("#vdSplit").onclick = () => { const key = `${VD.id}|${pk(VD.spec)}`; closeVendFix(); openSplit(key) };
-function closeVendFix() { $("#vdSheet").classList.remove("show"); $("#scrim").classList.remove("show") }
+function closeVendFix() { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); $("#vdSheet").classList.remove("show", "vd-searching", "vd-noresult"); $("#scrim").classList.remove("show") }
 function changeVend(id, o, nv) {
   const it = oById(id), e = lines()[id]; if (!it || !e) return;
   const sk = splitKey(it, o), nk = vkey(sk.spec, nv); if (nk === o) return closeVendFix();
@@ -4752,7 +4769,7 @@ $("#lkOk").onclick = closeSheets;
 (function () { const vv = window.visualViewport, r = document.documentElement.style;
   const f = () => { if (!vv) return; r.setProperty("--vvh", vv.height + "px"); r.setProperty("--kb", Math.max(0, window.innerHeight - vv.height - vv.offsetTop) + "px") };
   if (vv) { vv.addEventListener("resize", f); vv.addEventListener("scroll", f); f() }
-  document.addEventListener("focusin", e => { const t = e.target, sh = t && t.closest && t.closest(".sheet.show"); if (sh) setTimeout(() => t.scrollIntoView({ block: "center", behavior: "smooth" }), 300) });
+  document.addEventListener("focusin", e => { const t = e.target; if (t && (t.id === "vdQ" || t.id === "vdIn")) return; const sh = t && t.closest && t.closest(".sheet.show"); if (sh) setTimeout(() => t.scrollIntoView({ block: "center", behavior: "smooth" }), 300) });
 })();
 </script>
 <!--UPD-->
