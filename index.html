@@ -832,7 +832,21 @@ body.bc-big .top{padding-bottom:6px}
   nav.bn button{min-height:50px;padding:6px 0 5px}
 }
 @media (min-width:700px){.bc-bar{max-width:736px;margin:0 auto}}
+/* 效能：點擊不延遲、按壓即時回饋、長清單跳過畫面外渲染 */
+button,.row,.tab{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{filter:brightness(.94)}
+.rows .row,.bk-cards .card{content-visibility:auto;contain-intrinsic-size:auto 64px}
 /* 改廠商 sheet 大列 */
+#vdSheet .vd-search{position:relative;margin-bottom:10px}
+#vdSheet .vd-search .vd-ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:20px;opacity:.55;pointer-events:none}
+#vdSheet .vd-q{padding-left:48px!important;padding-right:52px!important;min-height:60px!important;border-radius:999px!important;border-width:2px!important;font-size:18px!important;box-shadow:0 2px 10px rgba(20,30,45,.08);outline:none}
+#vdSheet .vd-q:focus{border-color:var(--ok)}
+#vdSheet .vd-x{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.07);font-size:20px;font-weight:900;color:var(--muted)}
+#vdSheet .vd-grp{font-size:13px;font-weight:900;color:var(--muted);padding:10px 4px 2px;letter-spacing:.06em}
+#vdSheet .be-chips button{min-height:64px!important;border-radius:16px!important;font-size:19px!important;padding:12px 16px!important}
+#vdSheet .be-chips button .vc{background:rgba(0,0,0,.06);border-radius:999px;padding:4px 10px}
+#vdSheet .be-chips button.cur .vc{background:rgba(255,255,255,.2)}
+#vdSheet .vd-empty{text-align:center;padding:28px 12px;color:var(--muted);font-size:16px;line-height:1.7}
 #vdSheet .vd-q{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;font-size:17px;background:#fff;margin-bottom:8px}
 #vdSheet .be-chips{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px;flex-wrap:nowrap}
 #vdSheet .be-chips button{display:flex;align-items:center;gap:8px;width:100%;min-height:56px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:18px;font-weight:800;text-align:left}
@@ -970,7 +984,7 @@ body.bc-big .top{padding-bottom:6px}
 </section>
 <section class="sheet" id="vdSheet" aria-label="改廠商">
   <div class="sh-head"><div><b id="vdTitle">改廠商</b><span id="vdSub"></span></div><button class="sh-x" id="vdClose" aria-label="關閉">×</button></div>
-  <div class="bulk-v"><input class="vd-q" id="vdQ" type="search" placeholder="搜尋廠商" autocomplete="off"><div class="be-chips" id="vdChips"></div><input class="in" id="vdIn" placeholder="其他廠商（打字）" autocomplete="off" data-lpignore="true" style="margin-top:10px;min-height:52px;font-size:17px"></div>
+  <div class="bulk-v"><div class="vd-search"><span class="vd-ico">🔍</span><input class="vd-q" id="vdQ" type="search" placeholder="搜尋廠商" autocomplete="off"><button class="vd-x hide" id="vdQX" aria-label="清除搜尋">×</button></div><div class="be-chips" id="vdChips"></div><input class="in" id="vdIn" placeholder="其他廠商（打字）" autocomplete="off" data-lpignore="true" style="margin-top:10px;min-height:52px;font-size:17px"></div>
   <button class="vd-split" id="vdSplit">分給多家廠商…</button>
   <button class="btn okb" id="vdOk" style="margin-top:8px;min-height:56px;font-size:17px">改成這家</button>
 </section>
@@ -1755,9 +1769,13 @@ const altName = a => `${a.n}${a.u ? "（" + a.u + "）" : ""}`;
 /* 加速：同一份資料下，每個品項的建議量只算一次（資料有變才重算） */
 var AZ = { k: [], m: new Map() };
 function analyze(it) {
-  const k = [S.ord, S.invDay, S.inv, S.hist, S.ocfg, S.date, S.sup];
+  /* 效能：單筆數量寫入不讓全部建議量重算；只有庫存/歷史/設定變才失效，
+     通用品項是否已叫用 alt 簽名分辨（只影響該品項） */
+  const k = [S.invDay, S.inv, S.hist, S.ocfg, S.date, S.sup];
   if (k.some((v, i) => v !== AZ.k[i])) AZ = { k, m: new Map() };
-  let r = AZ.m.get(it.id); if (!r) { r = analyzeRaw(it); AZ.m.set(it.id, r) }
+  const altSig = (it.alt && it.alt.length) ? it.alt.map(id => hasQty(lines()[id]) ? id : "").join(",") : "";
+  const key = it.id + "|" + altSig;
+  let r = AZ.m.get(key); if (!r) { r = analyzeRaw(it); AZ.m.set(key, r) }
   return r;
 }
 function analyzeRaw(it) {
@@ -1930,6 +1948,7 @@ function fixDeadLinks(cfg) {
   return n;
 }
 store.watchOrdCfg(c => {
+  const _sig = JSON.stringify(c); if (_sig === S._cfgSig && S.ocfgLoaded) return; S._cfgSig = _sig;
   S.ocfg = c; S.ocfgLoaded = true; showStatus(); S.fcCache = {}; vendCache = new WeakMap(); ensureSeed(); relink(); seedMushroom(); fixDGY(); fixDGY2(); fixJCH(); fixCRK(); fixOKRA(); fixKONJ();
   normWeights();
   if (S.ocfg && !askedMe) { askedMe = true; if (!S.me || !people().includes(S.me)) { S.me = ""; openPeople() } }
@@ -1981,9 +2000,9 @@ function openOrder() {
   S.unsub.forEach(f => typeof f === "function" && f()); S.unsub = [];
   S.ord = null; S.invDay = null; S.prev = null;
   const d = S.date, s = S.sup;
-  S.unsub.push(store.watchOrder(d, s, x => { if (S.date === d && S.sup === s) { S.ord = x; renderSoon() } }));
+  S.unsub.push(store.watchOrder(d, s, x => { if (S.date !== d || S.sup !== s) return; const sig = JSON.stringify(x); if (sig === S._ordSig) return; S._ordSig = sig; S.ord = x; renderSoon() }));
   S.unsub.push(store.watchPrices(s, x => { if (S.sup === s) { S.last = x || {}; if (S.view === "Sum") renderSum() } }));
-  S.unsub.push(inv.watchDay(d, x => { if (S.date === d) { S.invDay = x; render() } }));
+  S.unsub.push(inv.watchDay(d, x => { if (S.date !== d) return; const sig = JSON.stringify(x); if (sig === S._invSig) return; S._invSig = sig; S.invDay = x; renderSoon() }));
   store.prevOrder(d, s).then(p => { if (S.date === d && S.sup === s) { S.prev = p; render() } }).catch(err);
   if (!S.hist || S.histDate !== d) { S.histDate = d; loadHist() }
   if (!S.cat || !catsOf().includes(S.cat)) S.cat = catsOf()[0];
@@ -2058,6 +2077,13 @@ function lastPriceFor(id, k, spec) {
   return best ? best.p : null;
 }
 
+const _autoMemo = { k: null, fav: new Map(), split: new Map(), price: new Map() };
+function autoMemo(kind, key, fn) {
+  const k = [S.hist, S.last, S.date, S.sup];
+  if (!_autoMemo.k || k.some((v, i) => v !== _autoMemo.k[i])) { _autoMemo.k = k; _autoMemo.fav.clear(); _autoMemo.split.clear(); _autoMemo.price.clear() }
+  const m = _autoMemo[kind]; if (m.has(key)) return m.get(key);
+  const v = fn(); m.set(key, v); return v;
+}
 function scheduleAuto() { clearTimeout(window.__autoT); window.__autoT = setTimeout(autoFill, 400) }
 function autoFill() {
   if (!S.ord || !S.ord.lines || S.last == null || !S.me) return;
@@ -2071,13 +2097,13 @@ function autoFill() {
     const specs = [...new Set(qtyOpts(it, e).map(k => specKeyOf(it, k)))];
     specs.forEach(spec => {
       const ks = qtyOpts(it, e).filter(k => specKeyOf(it, k) === spec);
-      if (ks.length === 1 && !splitKey(it, ks[0]).vend && !(e.vd && e.vd[pk(ks[0])])) { const q = e.vs[ks[0]], sp = splitPlan(it, spec, q); if (sp) vendFix.push({ it, spec, al: sp, q }); else { const v = favVendorOf(it.id, spec); if (v) vendFix.push({ it, spec, al: [{ v, q }], q }) } }
+      if (ks.length === 1 && !splitKey(it, ks[0]).vend && !(e.vd && e.vd[pk(ks[0])])) { const q = e.vs[ks[0]], sp = autoMemo("split", it.id + "|" + spec + "|" + q, () => splitPlan(it, spec, q)); if (sp) vendFix.push({ it, spec, al: sp, q }); else { const v = autoMemo("fav", it.id + "|" + spec, () => favVendorOf(it.id, spec)); if (v) vendFix.push({ it, spec, al: [{ v, q }], q }) } }
     });
     /* 2) 沒填單價 → 帶入上次價格 */
     qtyOpts(it, e).forEach(k => {
       const cur = priceOf(e, k), inh = (e.pi || {})[pk(k)];
       if (cur != null && (!inh || S.date < today())) return;   /* 自己填的價格不動；以前的單子也不動 */
-      const p = lastPriceFor(it.id, k, specKeyOf(it, k));
+      const p = autoMemo("price", it.id + "|" + k, () => lastPriceFor(it.id, k, specKeyOf(it, k)));
       if (cur != null && p === cur) return;
       if (p == null) { if (cur != null) { const x = (patch[it.id] ||= { p: {}, pi: {} }); x.p[pk(k)] = null; x.pi[pk(k)] = null } return }   /* 之前誤帶到別的規格的價格 → 清掉 */
       ((patch[it.id] ||= { p: {}, pi: {} }).p)[pk(k)] = p; patch[it.id].pi[pk(k)] = 1;
@@ -2090,6 +2116,8 @@ function autoFill() {
   if (Object.keys(patch).length) store.patchLines(S.date, S.sup, patch);
 }
 var renderQ = 0;
+const _htmlCache = new WeakMap();
+function setHTML(el, html) { if (!el || _htmlCache.get(el) === html) return false; _htmlCache.set(el, html); el.innerHTML = html; return true }
 function renderSoon() { if (renderQ) return; renderQ = requestAnimationFrame(() => { renderQ = 0; render() }) }
 function render() {
   if (renderQ) { cancelAnimationFrame(renderQ); renderQ = 0 }
@@ -2115,8 +2143,8 @@ function ordStats() {
   return { ordered, miss };
 }
 /* ===== 流程進度條：叫貨 → 下訂 → 到貨 → 付款，點哪一段就跳過去 ===== */
-function renderFlow() {
-  const st = ordStats(), n = st.ordered.length;
+function renderFlow(st0) {
+  const st = st0 || ordStats(), n = st.ordered.length;
   const ents = n ? cartEntries(cartItems()) : [], cs = { n: ents.length, ok: ents.filter(e => e.a.st === "ok").length };
   const rr = n ? rvRows() : [], rok = rr.filter(r => r.st !== "no").length;
   let pay = "—", payDone = false;
@@ -2126,7 +2154,7 @@ function renderFlow() {
     pay = due ? `${money(paid)}/${money(due)}` : (miss ? "未定價" : "—"); payDone = due > 0 && paid >= due && !miss;
   }
   const seg = (v, label, val, note, done) => `<button class="fs${S.view === v ? " on" : ""}${done ? " done" : ""}" data-v="${v}"><small>${done ? "✓ " : ""}${label}</small><b>${val}</b><em>${note}</em></button>`;
-  $("#flow").innerHTML = seg("Ord", "叫貨", `${n} 項`, "品項數", n > 0) + `<i>›</i>` + seg("Cart", "下訂", `${cs.ok}/${cs.n} 列`, "拆廠商列", cs.n && cs.ok === cs.n) + `<i>›</i>` + seg("Sum", "到貨", `${rok}/${rr.length} 列`, "規格・廠商列", rr.length && rok === rr.length) + `<i>›</i>` + seg("Pay", "付款", pay, pay === "未定價" ? "先填單價" : "已付／應付", payDone);
+  setHTML($("#flow"), seg("Ord", "叫貨", `${n} 項`, "品項數", n > 0) + `<i>›</i>` + seg("Cart", "下訂", `${cs.ok}/${cs.n} 列`, "拆廠商列", cs.n && cs.ok === cs.n) + `<i>›</i>` + seg("Sum", "到貨", `${rok}/${rr.length} 列`, "規格・廠商列", rr.length && rok === rr.length) + `<i>›</i>` + seg("Pay", "付款", pay, pay === "未定價" ? "先填單價" : "已付／應付", payDone));
 }
 $("#flow").onclick = e => { const b = e.target.closest("[data-v]"); if (b) { if (b.dataset.v === "Pay") S.payOrders = null; setView(b.dataset.v) } };
 document.querySelector(".inv-line .dq").onclick = e => { const b = e.target.closest("[data-dq]"); if (!b) return; const d = addDays(today(), +b.dataset.dq); S.date = d; $("#date").value = d; openOrder(); render() };
@@ -2175,7 +2203,7 @@ function renderTop() {
   $("#ordCnt").textContent = `叫 ${st.ordered.length} 項${cs.n ? `・訂 ${cs.ok}/${cs.n} 列` : ""}`;
   document.querySelectorAll(".inv-line .dq [data-dq]").forEach(b => b.classList.toggle("on", addDays(today(), +b.dataset.dq) === S.date));
   if (isClosed(S.date)) $("#invSrc").innerHTML = `<span class="closed">${dateLabel(S.date)} 休市</span>　` + $("#invSrc").innerHTML;
-  renderFlow();
+  renderFlow(st);
   const cd = coverDays(S.date);
   if (cd.length > 1) $("#invSrc").innerHTML += `　<span class="old">接下來休市，要叫${cd.length}天的量</span>`;
   const sent = S.ord && S.ord.sent;
@@ -2191,11 +2219,11 @@ function renderOrd() {
   const L = lines(), q = norm(S.oq || ""), of = S.of || "all";
   /* 這家廠商還沒有品項：直接給「從點貨帶入」按鈕 */
   if (!oItems().length) {
-    $("#tabs").innerHTML = ""; document.documentElement.style.setProperty("--catbg", "var(--bg)");
+    setHTML($("#tabs"), ""); document.documentElement.style.setProperty("--catbg", "var(--bg)");
     const cats = ((S.inv && S.inv.cats) || DEF_CATS).map(c => [c, invItems().filter(i => i.c === c).length]).filter(([, n]) => n);
-    $("#list").innerHTML = `<div class="panel" style="margin-top:14px"><h3>「${esc(sup().name)}」還沒有叫貨品項</h3>
+    setHTML($("#list"), `<div class="panel" style="margin-top:14px"><h3>「${esc(sup().name)}」還沒有叫貨品項</h3>
       <p class="muted" style="margin:0 0 10px">點一下，就把點貨 App 那一類的品項全部帶進來，並自動連動庫存</p>
-      <div class="imp-grid">${cats.map(([c, n]) => `<button class="btn${/菇/.test(c) && /菇/.test(sup().name) ? " okb" : ""}" data-impc="${esc(c)}">${esc(c)}<small>${n} 項</small></button>`).join("")}</div></div>`;
+      <div class="imp-grid">${cats.map(([c, n]) => `<button class="btn${/菇/.test(c) && /菇/.test(sup().name) ? " okb" : ""}" data-impc="${esc(c)}">${esc(c)}<small>${n} 項</small></button>`).join("")}</div></div>`);
     return;
   }
   document.querySelectorAll("#ofl [data-of]").forEach(b => b.classList.toggle("on", b.dataset.of === of));
@@ -2203,25 +2231,25 @@ function renderOrd() {
   /* 搜尋或篩選時：所有分類一起列 */
   if (q || of !== "all") {
     document.documentElement.style.setProperty("--catbg", "var(--bg)");
-    $("#tabs").innerHTML = "";
+    setHTML($("#tabs"), "");
     const rs = oItems().filter(it => (!q || norm(it.n).includes(q)) && pass(it));
     const sugN = rs.filter(i => !hasQty(L[i.id]) && analyze(i).needAny).length;
-    $("#list").innerHTML = `<div class="cat-h"><h2>${q ? `搜尋「${esc(S.oq)}」` : { sug: "建議要叫", ord: "已叫" }[of]}</h2><span class="muted">${rs.length} 項</span>${sugN && of !== "ord" ? `<button class="act sg" data-fillall="1">帶入建議 ${sugN} 項</button>` : ""}</div>
-      ${rs.length ? catsOf().map(cat => { const g = rs.filter(i => i.c === cat); return g.length ? `<div class="sub-cat" style="--cc:${catColor(cat)}">${esc(cat)}</div><div class="rows">${g.map(i => rowHtml(i, L[i.id])).join("")}</div>` : "" }).join("") : `<div class="empty">沒有符合的品項${q ? `<br><button class="btn okb" data-newitem="${esc(S.oq)}" style="width:auto;margin-top:12px;padding:12px 18px">＋ 新增「${esc(S.oq)}」並叫貨</button>` : ""}</div>`}`;
+    setHTML($("#list"), `<div class="cat-h"><h2>${q ? `搜尋「${esc(S.oq)}」` : { sug: "建議要叫", ord: "已叫" }[of]}</h2><span class="muted">${rs.length} 項</span>${sugN && of !== "ord" ? `<button class="act sg" data-fillall="1">帶入建議 ${sugN} 項</button>` : ""}</div>
+      ${rs.length ? catsOf().map(cat => { const g = rs.filter(i => i.c === cat); return g.length ? `<div class="sub-cat" style="--cc:${catColor(cat)}">${esc(cat)}</div><div class="rows">${g.map(i => rowHtml(i, L[i.id])).join("")}</div>` : "" }).join("") : `<div class="empty">沒有符合的品項${q ? `<br><button class="btn okb" data-newitem="${esc(S.oq)}" style="width:auto;margin-top:12px;padding:12px 18px">＋ 新增「${esc(S.oq)}」並叫貨</button>` : ""}</div>`}`);
     return;
   }
   document.documentElement.style.setProperty("--catbg", catTint(S.cat));
-  $("#tabs").innerHTML = catsOf().map(cat => {
+  setHTML($("#tabs"), catsOf().map(cat => {
     const its = itemsOf(cat), d = its.filter(i => hasQty(L[i.id])).length;
     const lw = its.filter(i => !hasQty(L[i.id]) && analyze(i).needAny).length;
     return `<button class="tab${cat === S.cat ? " on" : ""}" style="--cc:${catColor(cat)};--ct:${catTint(cat)}" data-cat="${esc(cat)}"><span class="t">${esc(cat)}</span><span class="p">叫${d}/${its.length}${lw ? `<span class="lw">補${lw}</span>` : ""}</span></button>`;
-  }).join("");
+  }).join(""));
   const on = $("#tabs .tab.on"); if (on) { const t = $("#tabs"); t.scrollTo({ left: Math.max(0, on.offsetLeft - (t.clientWidth - on.offsetWidth) / 2) }) }
   const its = itemsOf(S.cat);
   const sugN = its.filter(i => !hasQty(L[i.id]) && analyze(i).needAny).length;
-  $("#list").innerHTML = `<div class="cat-h" style="--cc:${catColor(S.cat)}"><span class="sw"></span><h2>${esc(S.cat)}</h2>
+  setHTML($("#list"), `<div class="cat-h" style="--cc:${catColor(S.cat)}"><span class="sw"></span><h2>${esc(S.cat)}</h2>
     ${sugN ? `<button class="act sg" data-fillcat="1">帶入建議 ${sugN} 項</button>` : `<span class="muted" style="margin-left:auto">${its.filter(i => hasQty(L[i.id])).length} 項已叫</span>`}</div>
-    <div class="rows">${its.map(i => rowHtml(i, L[i.id])).join("")}</div>`;
+    <div class="rows">${its.map(i => rowHtml(i, L[i.id])).join("")}</div>`);
 }
 function rowHtml(it, e) {
   const nu = needUnit(it) ? `<span class="bdg nu">未設單位</span>` : "";
@@ -2439,6 +2467,14 @@ function renderKp() {
     ps.disabled = !(pe2 && hasQty(pe2)); ps.textContent = pe2 && hasQty(pe2) ? `同上次 ${lineText(it, pe2)}` : "同上次"; }
   const sg = $("#kpSug"); sg.disabled = !a.needAny; sg.textContent = a.needAny ? `帶入建議 ${sugText(it, a.sug)}` : "沒有建議量";
 }
+function optimisticLine(id, e) {
+  /* 先更新畫面、背景同步；快照回來內容相同會被去重，不閃爍 */
+  if (!S.ord) S.ord = { date: S.date, sup: S.sup, lines: {} };
+  S.ord = { ...S.ord, lines: { ...(S.ord.lines || {}) } };
+  if (e == null) delete S.ord.lines[id]; else S.ord.lines[id] = e;
+  S._ordSig = JSON.stringify(S.ord);
+  renderSoon();
+}
 function commitKp() {
   const k = S.kp, it = oById(k.id), e = lines()[k.id];
   if (!Object.keys(k.touched).length) return;
@@ -2454,7 +2490,7 @@ function commitKp() {
     for (const x of order) { if (!(vs[x] > 0) || !d) continue; const c = Math.min(vs[x], -d); vs[x] -= c; d += c; if (vs[x] <= 0) delete vs[x] }
   });
   Object.keys(vs).forEach(x => { if (!(vs[x] > 0)) delete vs[x] });
-  store.setLine(S.date, S.sup, it.id, Object.keys(vs).length ? mkEntry(it, vs) : null);
+  { const _e = Object.keys(vs).length ? mkEntry(it, vs) : null; optimisticLine(it.id, _e); store.setLine(S.date, S.sup, it.id, _e); }
   stampEdit();
 }
 function step(dir) {
@@ -2489,7 +2525,7 @@ $("#kpSug").onclick = () => {
   Object.entries(a.sug).forEach(([o, q]) => { if (k.ks.includes(o)) { k.bufs[o] = fmt(q); k.fresh[o] = true; k.touched[o] = true } });
   if (S.seq) seqCommitAdvance(); else renderKp();
 };
-$("#kpClear").onclick = () => { const k = S.kp; store.setLine(S.date, S.sup, k.id, null); stampEdit(); k.ks.forEach(o => { k.bufs[o] = ""; k.fresh[o] = true }); k.touched = {}; renderKp() };
+$("#kpClear").onclick = () => { const k = S.kp; optimisticLine(k.id, null); store.setLine(S.date, S.sup, k.id, null); stampEdit(); k.ks.forEach(o => { k.bufs[o] = ""; k.fresh[o] = true }); k.touched = {}; renderKp() };
 $("#kpClose").onclick = () => { if (S.seq) { S.seq = null; toast("已離開連續叫貨") } commitKp(); closeKp() };
 /* 實體鍵盤：開著中文輸入法（注音）時，數字鍵的 e.key 可能是 "Process"，改用 e.code 判斷 */
 function keyOf(e) {
@@ -3161,15 +3197,32 @@ function openVendFix(id, o) {
   renderVdChips("");
   $("#vdSheet").classList.add("show"); $("#scrim").classList.add("show");
 }
+const vdRecent = () => { try { return JSON.parse(localStorage.getItem("cx_vd_recent") || "[]") } catch { return [] } };
+function vdRemember(v) { if (!v) return; try { const r = [v, ...vdRecent().filter(x => x !== v)].slice(0, 6); localStorage.setItem("cx_vd_recent", JSON.stringify(r)) } catch {} }
 function renderVdChips(q) {
   const it = oById(VD.id); if (!it) return;
   const today = []; Object.entries(lines()).forEach(([iid, l]) => { const ii = oById(iid); if (ii && l && l.vs) Object.keys(l.vs).forEach(k => { const v = splitKey(ii, k).vend; if (v) today.push(v) }) });
   const cnt = {}; byVendorCart().forEach(([v, list]) => cnt[v] = list.length);
-  const all = ["", ...vendOrder(it, today, VD.spec)];
-  const shown = all.filter(v => !q || norm(v || "未指定").includes(norm(q)));
-  $("#vdChips").innerHTML = shown.map(v => `<button data-vdv="${esc(v)}" class="${v === VD.cur ? "cur" : ""}"><span class="vn">${v === VD.cur ? "✓ " : ""}${v ? esc(v) : "未指定"}</span><span class="vc">目前 ${cnt[v] || 0} 項</span></button>`).join("") || `<div class="empty">找不到「${esc(q)}」，可以在下面打字新增</div>`;
+  const ordered = vendOrder(it, today, VD.spec);
+  const recent = vdRecent().filter(v => ordered.includes(v));
+  const common = ordered.filter(v => (cnt[v] || 0) > 0 && !recent.includes(v)).sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0)).slice(0, 6);
+  const row = v => `<button data-vdv="${esc(v)}" class="${v === VD.cur ? "cur" : ""}"><span class="vn">${v === VD.cur ? "✓ " : ""}${v ? esc(v) : "未指定"}</span><span class="vc">目前 ${cnt[v] || 0} 項</span></button>`;
+  const match = v => !q || norm(v || "未指定").includes(norm(q));
+  let html = "";
+  if (!q) {
+    if (recent.length) html += `<div class="vd-grp">最近用過</div>` + recent.map(row).join("");
+    if (common.length) html += `<div class="vd-grp">常用（今天已分派）</div>` + common.map(row).join("");
+    html += `<div class="vd-grp">全部廠商</div>` + ["", ...ordered].map(row).join("");
+  } else {
+    const shown = ["", ...ordered].filter(match);
+    html = shown.length ? shown.map(row).join("") : `<div class="vd-empty">找不到「${esc(q)}」<br>可以在下面打字新增這家廠商</div>`;
+  }
+  $("#vdChips").innerHTML = html;
+  const x = $("#vdQX"); if (x) x.classList.toggle("hide", !q);
 }
-$("#vdQ").addEventListener("input", e => renderVdChips(e.target.value.trim()));
+let vdT = 0;
+$("#vdQ").addEventListener("input", e => { const v = e.target.value.trim(); $("#vdQX").classList.toggle("hide", !v); clearTimeout(vdT); vdT = setTimeout(() => renderVdChips(v), 60) });
+$("#vdQX").onclick = () => { $("#vdQ").value = ""; renderVdChips(""); $("#vdQ").focus() };
 $("#vdSplit").onclick = () => { const key = `${VD.id}|${pk(VD.spec)}`; closeVendFix(); openSplit(key) };
 function closeVendFix() { $("#vdSheet").classList.remove("show"); $("#scrim").classList.remove("show") }
 function changeVend(id, o, nv) {
@@ -3182,10 +3235,10 @@ function changeVend(id, o, nv) {
   ["rv", "rr"].forEach(f => { if (!ne[f] || ne[f][op] == null) return; if (f === "rv" && ne[f][np] != null) ne[f][np] += ne[f][op]; else if (ne[f][np] == null) ne[f][np] = ne[f][op]; delete ne[f][op]; if (!Object.keys(ne[f]).length) delete ne[f] });
   ["p", "wt", "pi"].forEach(f => { if (!ne[f]) return; delete ne[f][op]; if (!Object.keys(ne[f]).length) delete ne[f] });
   if (ne.vd) { delete ne.vd[op]; if (!Object.keys(ne.vd).length) delete ne.vd }
-  store.setLine(S.date, S.sup, id, ne);
+  optimisticLine(id, ne); store.setLine(S.date, S.sup, id, ne);
   if (nv && !vendList().includes(nv)) { const cfg = JSON.parse(JSON.stringify(S.ocfg)), x = cfg.sups.find(q => q.id === S.sup); x.vendList = [...(x.vendList || []), nv]; store.saveOrdCfg(cfg).catch(err) }
   if (nv) store.setLastPrice(S.sup, `${id}|${pk(sk.spec)}`, { v: nv });
-  closeVendFix();
+  vdRemember(nv); closeVendFix();
   toastUndo(nv ? `${it.n} 已改到 ${nv}` : `${it.n} 已改為未指定`, () => store.setLine(date, sup, id, snapLine));
 }
 $("#vdChips").addEventListener("click", e => { const b = e.target.closest("[data-vdv]"); if (b) changeVend(VD.id, VD.o, b.dataset.vdv) });
