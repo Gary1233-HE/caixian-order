@@ -1355,7 +1355,7 @@ if (F) {
     setUnits: changes => F.runTransaction(db, async tx => {
       const ref = F.doc(db, "config", "inventory"), x = await tx.get(ref); if (!x.exists()) throw new Error("讀不到點貨設定");
       const items = (x.data().items || []).map(i => { const c = changes.find(z => z.id === i.id); if (!c) return i; const o = { ...i }; if (c.u != null) { o.u = c.u; if (o.mu && !String(c.u).split("/").includes(o.mu)) delete o.mu } if (c.n) o.n = c.n; if (c.ur !== undefined) { if (c.ur && Object.keys(c.ur).length) o.ur = c.ur; else delete o.ur } return o });
-      tx.update(ref, { items });
+      tx.update(ref, { items, _meta: { at: Date.now(), by: (() => { try { return localStorage.getItem("caixian-order-me") || "" } catch { return "" } })(), src: "order-ut", note: "叫貨端單位規格總表改點貨品項" } });
     })
   };
 } else {
@@ -1366,7 +1366,7 @@ if (F) {
     watchCfg: cb => { cb(rd(K.ic)); return () => {} },
     watchDay: (d, cb) => { const a = rd(K.id) || {}, m = rd(K.mk) || {}; const k = Object.keys(a).filter(x => x <= d).sort().pop(); cb(mergeInvDay(k ? a[k] : null, m[k || d] || null)); return () => {} },
     listDays: async (a, b) => { const w = rd(K.id) || {}, m = rd(K.mk) || {}; return [...new Set([...Object.keys(w), ...Object.keys(m)])].filter(x => x >= a && x <= b).map(x => mergeInvDay(w[x] || null, m[x] || null)) },
-    setUnits: async changes => { const c = rd(K.ic); c.items = c.items.map(i => { const z = changes.find(q => q.id === i.id); if (!z) return i; const o = { ...i, ...(z.u != null ? { u: z.u } : {}), ...(z.n ? { n: z.n } : {}) }; if (z.ur !== undefined) { if (z.ur && Object.keys(z.ur).length) o.ur = z.ur; else delete o.ur } return o }); localStorage.setItem(K.ic, JSON.stringify(c)); S.inv = c; S.fcCache = {}; render() }
+    setUnits: async changes => { const c = rd(K.ic); c.items = c.items.map(i => { const z = changes.find(q => q.id === i.id); if (!z) return i; const o = { ...i, ...(z.u != null ? { u: z.u } : {}), ...(z.n ? { n: z.n } : {}) }; if (z.ur !== undefined) { if (z.ur && Object.keys(z.ur).length) o.ur = z.ur; else delete o.ur } return o }); c._meta = { at: Date.now(), by: "", src: "order-ut-local", note: "叫貨端單位規格總表改點貨品項" }; localStorage.setItem(K.ic, JSON.stringify(c)); S.inv = c; S.fcCache = {}; render() }
   };
 }
 
@@ -1406,6 +1406,7 @@ if (ORDER_FB && F) {
     watchOrdCfg: cb => F.onSnapshot(F.doc(db, "config", "order"), { includeMetadataChanges: true }, x => { if (!x.exists() && x.metadata.fromCache) return; /* 離線時不當成空的，免得蓋掉雲端設定 */ ST.ord = ""; showStatus(); cb(x.exists() ? x.data() : null) }, fail("ord")),
     /* 不整份覆蓋：拿雲端最新的設定，只套用這次改的地方（別台手機舊資料存檔不會蓋掉你剛改的） */
     saveOrdCfg: (c, b) => { const base = (b || S.ocfg) ? JSON.parse(JSON.stringify(b || S.ocfg)) : null, ref = F.doc(db, "config", "order");
+      c = { ...c, _meta: { at: Date.now(), by: (() => { try { return localStorage.getItem("caixian-order-me") || "" } catch { return "" } })(), src: "order" } };
       return F.runTransaction(db, async tx => { const x = await tx.get(ref), cur = x.exists() ? x.data() : null; tx.set(ref, fsClean(base && cur ? merge3(base, c, cur) : c)) })
         /* 沒網路時交易做不了：先用手機裡最新的設定合併後存，等有網路再自動上傳 */
         .catch(e => { if (/unavailable|offline|network/i.test((e && (e.code || e.message)) || "")) return F.setDoc(ref, fsClean(base && S.ocfg ? merge3(base, c, S.ocfg) : c)); throw e })
@@ -1447,7 +1448,7 @@ if (ORDER_FB && F) {
   store = {
     mode: "local",
     watchOrdCfg: cb => { L.oc.push(cb); cb(rd(K.oc)); return () => {} },
-    saveOrdCfg: async c => { fsCheck(c); wr(K.oc, c); L.oc.forEach(f => f(c)) },
+    saveOrdCfg: async c => { c = { ...c, _meta: { at: Date.now(), by: "", src: "order-local" } }; fsCheck(c); wr(K.oc, c); L.oc.forEach(f => f(c)) },
     watchOrder: (d, s, cb) => { const key = `${d}_${s}`; (L.o[key] ||= []).push(cb); cb(orders()[key] || null); return () => { L.o[key] = L.o[key].filter(f => f !== cb) } },
     setLine: async (d, s, id, e) => safe(() => edit(d, s, x => { if (e === null) delete x.lines[id]; else x.lines[id] = e })),
     patchLines: async (d, s, obj) => safe(() => edit(d, s, x => {
@@ -1525,10 +1526,14 @@ const iUnits = i => { const a = String(i.u || "").split(/[\/、,，|]/).map(s =>
 const iMin = i => (+i.m > 0 ? +i.m : 0);
 const iVal = (i, e, u) => { if (!e) return null; if (e.vs) return e.vs[u] ?? null; return u === iUnits(i)[0] ? (e.v ?? null) : null };
 const iZero = e => !!e && (e.vs ? Object.values(e.vs).length > 0 && Object.values(e.vs).every(x => x === 0) : e.v === 0);
-/* 第一個單位的數量；其他單位有設換算（ur，例如 1捆＝9小把）就折算進來 */
+/* 第一個單位的數量；其他單位有設換算（ur，例如 1捆＝9小把）就折算進來。
+   2026-12-24 折算口徑與點貨端 effUr 對齊：品項 ur 為唯一真相＋內建三項（照品項 id 對照，與點貨 KNOWN_UR_ID 同一份，值：芹菜籃 0.25／地瓜葉把 9／山茼蒿籃 0.25）。
+   點貨端 effUr 另有 ordUnits（叫貨整件單位推導），叫貨端整件換算走 it.fx，不在這裡重複計算 */
+const KNOWN_UR_ID = { i049: { "籃": 0.25 }, i052: { "把": 9 }, i064: { "籃": 0.25 } };
+const iUr = i => ({ ...(KNOWN_UR_ID[i.id] || {}), ...(i.ur || {}) });
 const iFirst = (i, e) => {
   const us = iUnits(i); let v = iVal(i, e, us[0]);
-  if (e && e.vs && i.ur) { let add = 0, any = v != null; us.slice(1).forEach(u => { const r = +i.ur[u], q = e.vs[u]; if (r > 0 && q != null) { add += q / r; any = true } }); if (any) v = Math.round(((v || 0) + add) * 100) / 100 }
+  if (e && e.vs) { const ur = iUr(i); let add = 0, any = v != null; [...us.slice(1), ...Object.keys(ur).filter(u => !us.includes(u))].forEach(u => { const r = +ur[u], q = e.vs[u]; if (r > 0 && q != null) { add += q / r; any = true } }); if (any) v = Math.round(((v || 0) + add) * 100) / 100 }
   return v;
 };
 const iNeed = (i, e) => { if (!e || !iMin(i)) return 0; if (iZero(e)) return iMin(i); const v = iFirst(i, e); return v != null && v < iMin(i) ? +(iMin(i) - v).toFixed(2) : 0 };
